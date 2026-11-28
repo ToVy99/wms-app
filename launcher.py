@@ -28,7 +28,6 @@ def main():
     if smoke:
         intra.AutoUpdaterThread.run = lambda self: None
         intra.WMSDashboard.start_folder_watcher = lambda self, path=None: None
-        intra.show_changes = lambda *args, **kwargs: None
     app = intra.QApplication(sys.argv)
     window = intra.WMSDashboard()
     apply_app_icon(app, window)
@@ -53,9 +52,9 @@ def main():
             try:
                 assert not app.windowIcon().isNull()
                 assert not window.windowIcon().isNull()
-                assert window.mainTabs.count()==3
+                assert window.mainTabs.count()==2
                 assert window.mainTabs.tabBar().isHidden()
-                assert window.topTabs.count()==3
+                assert window.topTabs.count()==2
                 from extension_bridge import ASSETS
                 assert all(Path(__file__).resolve().with_name(name).is_file() for name in ASSETS.values())
                 import tempfile,zipfile
@@ -71,16 +70,15 @@ def main():
                 assert window.cotTab.bridge.hide_delay==10
                 assert window.btnChromeVisibility.text().endswith('Ẩn Chrome')
                 assert window.actionAutoHide.isChecked()
-                assert window.topTabs.tabText(2).endswith('Tìm SKU')
+                assert window.topTabs.tabText(0).endswith('COT')
+                assert window.topTabs.tabText(1).endswith('Excel / Outbound')
                 assert not hasattr(window,'check_prod_tab')
-                window.open_sku_finder()
-                assert window.sku_tab.searcher.bridge is window.cotTab.bridge
-                assert not window.sku_tab.searcher.busy
-                assert window.sku_tab.searcher.counter==0
-                assert window.mainTabs.currentIndex()==2
-                assert window.topTabs.currentIndex()==2
-                window.sku_tab.grab().save('smoke-sku.png')
-                window.mainTabs.setCurrentIndex(0)
+                assert not hasattr(window,'sku_tab')
+                assert not hasattr(window,'_whats_new_dialog')
+                window.topTabs.setCurrentIndex(1)
+                assert window.mainTabs.currentIndex()==1
+                window.topTabs.setCurrentIndex(0)
+                assert window.mainTabs.currentIndex()==0
                 assert window.cotTab.bridge.worker is None
                 assert not hasattr(intra,'COTOrderListThread')
                 assert not hasattr(intra,'_wms_post')
@@ -120,9 +118,9 @@ def main():
                     assert parallel_result['requests']==3
                     browser.close()
                 window.set_banner_status(False,custom_msg='Chrome transport + native COT verified')
-                finish({'passed':True,'tabs':3,'logic_version':'1.4','native_ui':True,'startup_wms_requests':0,
+                finish({'passed':True,'tabs':2,'logic_version':'1.4','native_ui':True,'startup_wms_requests':0,
                         'legacy_api_removed':True,'chrome_same_origin_fetch':'passed',
-                        'chrome_session_cookie':'passed','sku_embedded_tab':'passed','real_wms_requests':0})
+                        'chrome_session_cookie':'passed','sku_tab_removed':True,'release_dialog_removed':True,'real_wms_requests':0})
             except Exception as exc:
                 finish({'passed':False,'error':str(exc)})
 

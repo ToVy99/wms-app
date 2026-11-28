@@ -1,16 +1,17 @@
-"""Static checks for the three-tab IntraCity 3.4 layout."""
+"""Static checks for the two-tab IntraCity 3.4 layout."""
 from pathlib import Path
 import unittest
 ROOT=Path(__file__).resolve().parent
 class LeanUIStaticTests(unittest.TestCase):
-    def test_sku_embedded_not_separate_button(self):
+    def test_only_cot_and_excel_tabs(self):
         code=(ROOT/'intra_2_3_COT_Dashboard_loginfix.py').read_text(encoding='utf-8')
         for expected in ("self.topTabs.addTab('⚡ COT')","self.topTabs.addTab('📊 Excel / Outbound')",
-                         "self.topTabs.addTab('🔍 Tìm SKU')",
-                         "self.mainTabs.addTab(self.sku_tab, '🔍 Tìm SKU')",
-                         "embedded=True","root.insertLayout(1,navigation)"):
+                         "root.insertLayout(1,navigation)"):
             self.assertIn(expected,code)
         self.assertNotIn('self.btnSkuTask',code)
+        self.assertNotIn('self.sku_tab',code)
+        self.assertNotIn('Tìm SKU',code)
+        self.assertNotIn('show_changes',code)
         self.assertNotIn('Check Prod',code)
     def test_productivity_removed_persistent_chrome(self):
         chrome=(ROOT/'chrome_cot.py').read_text(encoding='utf-8')

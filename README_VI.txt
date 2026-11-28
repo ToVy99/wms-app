@@ -1,6 +1,6 @@
-INTRACITY 3.4 — COT / EXCEL-OUTBOUND / TÌM SKU
+INTRACITY 3.4 — COT / EXCEL-OUTBOUND
 - Đã gỡ chức năng Check Prod/năng suất.
-- Tìm SKU giờ nằm ở tab thứ ba cạnh COT và Excel / Outbound, không mở một cửa sổ khác.
+- Chỉ còn hai tab COT và Excel / Outbound; không hiện bảng Có gì mới khi mở app.
 - Đăng nhập WMS > Mở Chrome riêng: Chrome dùng hồ sơ lưu ở %LOCALAPPDATA%\IntraCity\ChromeProfile.
 - Khi đăng nhập lần đầu và chọn đúng kho, lần sau Chrome có thể dùng lại phiên còn hiệu lực. Nếu Shopee yêu cầu xác thực lại, phải đăng nhập bình thường.
 - KHÔNG CHIA SẺ ChromeProfile: thư mục có thể chứa cookies đăng nhập. Mật khẩu không được app ghi vào file cấu hình.
@@ -19,7 +19,7 @@ INTRACITY 3.4 — HAI CÁCH KẾT NỐI WMS
 1. MỞ CHROME RIÊNG (CÁCH CŨ)
 - Chạy IntraCity 3.4.exe.
 - Bấm Đăng nhập WMS > Mở Chrome riêng / Đăng nhập WMS.
-- Đăng nhập, chọn đúng kho rồi bấm Tải dữ liệu hoặc mở Tìm SKU.
+- Đăng nhập, chọn đúng kho rồi bấm Tải dữ liệu.
 - Không cần cài tiện ích.
 
 2. DÙNG CHROME ĐANG MỞ
@@ -31,7 +31,7 @@ Thiết lập lần đầu, bằng chính tài khoản Windows đang dùng Chrom
 - Chọn Tải tiện ích đã giải nén (Load unpacked), chọn đúng thư mục app vừa mở.
 - Trong Chrome, mở tiện ích IntraCity (biểu tượng mảnh ghép), chọn tab WMS đã
   đăng nhập đúng kho rồi bấm Kết nối tab đã chọn.
-- Khi app báo Tiện ích Chrome đã kết nối, bấm Tải dữ liệu hoặc Tìm SKU như cũ.
+- Khi app báo Tiện ích Chrome đã kết nối, bấm Tải dữ liệu như cũ.
 
 Những lần sau:
 - Mở app > Đăng nhập WMS > Dùng Chrome đang mở qua tiện ích.
@@ -42,11 +42,9 @@ Những lần sau:
   đường dẫn cầu nối. Nếu cập nhật tiện ích, bấm nút Tải lại trên chrome://extensions.
 - Nếu máy công ty chặn cài tiện ích, cách Mở Chrome riêng vẫn dùng như trước.
 
-Mỗi tác vụ chỉ chạy trên một kết nối. Không đổi kết nối giữa khi đang tải COT
-hoặc tìm SKU. Có thể giữ Chrome riêng mở khi chuyển sang dùng tiện ích.
+Mỗi tác vụ chỉ chạy trên một kết nối. Không đổi kết nối khi đang tải COT. Có thể giữ Chrome riêng mở khi chuyển sang dùng tiện ích.
 Tiện ích chỉ được truy cập website WMS. Không chuyển cookie hoặc mật khẩu về app.
 Không tự tải đơn khi mở app. Thông tin trạng thái kết nối trao đổi trên máy.
-Dừng tìm SKU sẽ hủy các yêu cầu đang chạy và không gửi lượt tiếp theo.
 
 PICKED CÓ MÃ RỔ
 - Mỗi mã rổ là một dòng, gom đủ OBVN, SN, Picking ID, SKU và khu vực liên quan.
@@ -150,7 +148,6 @@ CẬP NHẬT 3.3:
 - Chọn ô/cột màu vàng và Ctrl+C, thêm cột Picking ID và bảng Picking ID/BSK.
 - Mã rổ chỉ hiện cho Picked, bỏ tổng trên nút Picked có mã rổ.
 - Lưu Excel gốc lưu nguyên bytes lần tải gần nhất (XLSX/ZIP), không gọi WMS.
-- Có gì mới hiện lần đầu bản cập nhật; Đã hiểu để lưu.
 
 CẬP NHẬT 3.3.1:
 - Giữ dữ liệu cũ và bộ lọc đến khi đọc report mới thành công; lỗi vẫn giữ bảng cũ.
@@ -160,22 +157,6 @@ CẬP NHẬT 3.3.1:
 
 CẬP NHẬT 3.4:
 - Cửa sổ mở vừa vùng màn hình, có thể phóng to. Màn nhỏ có thanh cuộn dự phòng.
-- Tab Tìm SKU trên thanh chức năng chính, dùng chung phiên Chrome WMS.
-- Nhập/quét SKU/UPC rồi Enter: tìm đơn Picked -> SN -> Picking Task 7 ngày giờ VN.
-- Hiện Task ID, Order Structure, BSK, SKU Qty, Item Qty và số SN khớp.
-- Copy BSK từng task hoặc tất cả không trùng. Chọn ô/cột rồi Ctrl+C.
-- API chạy tuần tự, nghỉ 300ms giữa yêu cầu; thử lại tối đa 2 lần khi lỗi như tiện ích gốc. Nút Dừng ngừng
-  các yêu cầu tiếp theo, yêu cầu đã gửi sẽ chờ phản hồi. Kết quả cũ giữ khi lỗi.
-- Giữ giới hạn của tiện ích: 2000 đơn, tối đa 100 task/SN; hiện cảnh báo nếu thiếu.
-- Không áp dụng bộ lọc COT vào tìm SKU; tra kho đang chọn trong Chrome như tiện ích.
-
-CẬP NHẬT 3.4.2 (chỉ công cụ tìm Task theo SKU):
-- list thiếu/null được coi là rỗng như tiện ích.
-- Thử lại tối đa 2 lần, chờ 200/400ms; lỗi đăng nhập dừng ngay.
-- SN lỗi sau các lần thử được ghi cảnh báo; vẫn hiện task của SN thành công.
-- Không áp giới hạn 25 giây cho SKU; thời gian chờ COT giữ nguyên.
-- API vẫn chạy tuần tự để hạn chế tải server; chỉ bắt đầu khi bấm tìm.
-
-CẬP NHẬT 3.4.2: Tìm SKU chạy thực sự song song trong Chrome: tối đa 5 trang đơn/lượt và 6 SN tra Task; bỏ nghỉ 300ms. Giữ thử lại 2 lần, lỗi SN riêng và giới hạn dữ liệu của tiện ích. Nút Dừng hủy fetch SKU đang chạy. COT/Excel không đổi.
+- Bỏ tab Tìm SKU; các cột SKU Name và tìm kiếm trong bảng đơn giữ nguyên.
 
 Cập nhật 3.4 ExHT: Mỗi COT có giờ ExHT riêng và ô Áp dụng (mặc định tắt). Bật để lọc cùng Create Time; tắt để tải như trước. Ngày ExHT theo quy ước ngày của COT, giờ qua đêm sang ngày kế tiếp (SPX CK: hôm trước đến hôm nay). Thời gian tự ẩn Chrome cố định 10 giây.

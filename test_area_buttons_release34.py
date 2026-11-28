@@ -22,23 +22,12 @@ class AreaReleaseUIRegression(unittest.TestCase):
         self.assertIn('self.area_buttons_scroll.setFixedHeight(38)', text)
         self.assertTrue(any(isinstance(n,ast.ClassDef) and n.name=='ChromeCotTab' for n in tree.body))
 
-    def test_release_note_is_approved_copy_and_version_34(self):
+    def test_version_34_without_release_dialog(self):
         notes=(ROOT/'release_notes.py').read_text(encoding='utf-8')
         self.assertIn("VERSION='3.4'", notes)
-        self.assertIn('Đỗ Rê Mon♥!', notes)
-        self.assertIn('Giảm chiều cao các ô.', notes)
-        self.assertIn('Một phiên Chrome/WMS:', notes)
-        self.assertIn('Lọc Area bằng nút:', notes)
-        self.assertIn('Kết hợp tool tìm mã rổ', notes)
-        self.assertNotIn('Việt hóa giao diện:', notes)
-        self.assertNotIn('Đảo thứ tự Prod:', notes)
-        self.assertNotIn('Giao diện gốc IntraCity:', notes)
-        self.assertNotIn('3.5', notes)
-        for heading in ('Bổ sung ngày 17/10','Bổ sung Check Prod trong bản thử nghiệm 3.4','Các thay đổi của bản 3.4'):
-            self.assertNotIn(heading,notes)
-        self.assertIn('Chrome Profile riêng',notes)
-        self.assertNotIn('Check Prod',notes)
-        self.assertGreaterEqual(notes.count('<li>'),8)
-        self.assertEqual(notes.count('<ul>'),1)
+        self.assertIn("TITLE='IntraCity 3.4'", notes)
+        self.assertNotIn('show_changes',notes)
+        self.assertNotIn('QDialog',notes)
+        self.assertNotIn('Có gì mới',notes)
 
 if __name__=='__main__': unittest.main()

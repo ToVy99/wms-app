@@ -21,6 +21,6 @@ jobs:
       - name: Install test dependencies
         shell: pwsh
         run: python -m pip install -r requirements-build.txt
-      - name: Verify three-tab UI and persistent Chrome profile
+      - name: Verify two-tab UI and persistent Chrome profile
         shell: pwsh
         run: python -m unittest -v test_native_ui_static test_area_buttons_release34 test_native_cot test_theme test_release33 test_sku_finder test_bridge34 test_chrome_persistent

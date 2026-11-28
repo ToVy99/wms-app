@@ -13,7 +13,7 @@ from cot_widgets import SlidingOrders
 from test_native_cot import fixture
 from chrome_cot import ChromeCotTab
 import intra_2_3_COT_Dashboard_loginfix as intra
-from release_notes import VERSION,RELEASE_ID,show_changes
+from release_notes import VERSION,RELEASE_ID
 HEAD=['WMS Order No','Status','New 3PL','Buyer State','SKU Name','Picking ID','Basket ID']
 def workbook(sheets):
     wb=Workbook();wb.remove(wb.active)
@@ -78,19 +78,15 @@ class Release33Tests(unittest.TestCase):
                 tab.save_original_report();self.assertEqual(Path(td+'/report.zip').read_bytes(),raw);self.assertTrue(pick.call_args.args[2].endswith('.zip'))
             self.assertEqual(calls,[])
         finally:tab.close();tab.deleteLater()
-    def test_whats_new_ack_once_and_reopen(self):
-        with patch.object(intra,'load_config',return_value={'seen_release':VERSION,'seen_release_id':RELEASE_ID}),patch.object(intra.WMSDashboard,'start_folder_watcher'),patch.object(intra.WMSDashboard,'check_for_updates'):
-            window=intra.WMSDashboard();self.app.processEvents()
-        try:
-            window.config.pop('seen_release',None);window.config.pop('seen_release_id',None);saved=[];show_changes(window,lambda c:saved.append(dict(c)) or True,automatic=True)
-            self.assertTrue(window._whats_new_dialog.isVisible());window._whats_new_dialog.accept();self.app.processEvents();self.assertEqual(saved[-1]['seen_release'],VERSION)
-            show_changes(window,lambda c:True,automatic=True);self.assertIsNone(window._whats_new_dialog)
-            show_changes(window,lambda c:True);self.assertTrue(window._whats_new_dialog.isVisible());window._whats_new_dialog.reject()
-            window.config.pop('seen_release',None);window.config.pop('seen_release_id',None)
-            with patch('release_notes.QMessageBox.warning'):
-                show_changes(window,lambda c:False);window._whats_new_dialog.accept()
-            self.assertNotIn('seen_release',window.config)
-        finally:window.close();window.theme_controller.disconnect_signals();window.deleteLater()
+    def test_startup_has_no_whats_new_for_any_saved_release(self):
+        from PySide6.QtWidgets import QDialog
+        for config in ({},{'seen_release':'3.3','seen_release_id':'old'},{'seen_release':VERSION,'seen_release_id':RELEASE_ID}):
+            with patch.object(intra,'load_config',return_value=config.copy()),patch.object(intra.WMSDashboard,'start_folder_watcher'),patch.object(intra.WMSDashboard,'check_for_updates'):
+                window=intra.WMSDashboard();window.show();self.app.processEvents()
+            try:
+                self.assertFalse(any(d.isVisible() for d in window.findChildren(QDialog)))
+                self.assertFalse(hasattr(window,'_whats_new_dialog'))
+            finally:window.close();window.theme_controller.disconnect_signals();window.deleteLater()
     def test_refresh_keeps_old_rows_filters_selection_and_metrics_until_success(self):
         tab=ChromeCotTab({},lambda c:True)
         try:

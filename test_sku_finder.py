@@ -56,9 +56,12 @@ class FinderTests(unittest.TestCase):
                 fit_window(w,available=rect);self.app.processEvents();self.assertTrue(rect.contains(w.frameGeometry()),(rect,w.frameGeometry()))
                 w.mainTabs.setCurrentIndex(1);self.app.processEvents();self.assertLessEqual(w.width(),rect.width())
             with patch.object(w.cotTab.bridge,'request') as request:
-                w.topTabs.setCurrentIndex(2);self.app.processEvents();self.assertTrue(w.sku_tab.isVisible());self.assertFalse(w.sku_tab.searcher.busy)
+                self.assertEqual(w.topTabs.count(),2);self.assertEqual(w.mainTabs.count(),2)
+                self.assertFalse(hasattr(w,'sku_tab'))
+                for index in (1,0):
+                    w.topTabs.setCurrentIndex(index);self.app.processEvents();self.assertEqual(w.mainTabs.currentIndex(),index)
                 for mode in ['light','dark']:w.theme_controller.choose(mode)
-                request.assert_not_called();self.assertIs(w.sku_tab.searcher.bridge,w.cotTab.bridge)
+                request.assert_not_called()
             w.mainTabs.setCurrentIndex(0);w.showMaximized();self.app.processEvents();self.assertTrue(w.isMaximized())
         finally:w.close();w.theme_controller.disconnect_signals()
 if __name__=='__main__':unittest.main()

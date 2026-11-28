@@ -34,7 +34,7 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 
 # ================= CẤU HÌNH PHIÊN BẢN & AUTO-UPDATE =================
-from release_notes import VERSION, TITLE, show_changes
+from release_notes import VERSION, TITLE
 CURRENT_VERSION = VERSION
 def _config_file_path():
     if not getattr(sys, "frozen", False):
@@ -227,7 +227,6 @@ QFrame#bottomStatusBar {
 """
 
 from chrome_cot import ChromeCotTab
-from sku_task_finder import SkuTaskDialog
 from window_layout import fit_window, ViewportLayout
 from ui_theme import ThemeController
 
@@ -760,7 +759,6 @@ class WMSDashboard(QWidget):
         self.config = load_config()
 
         self.setWindowTitle(TITLE)
-        self.sku_tab=None
         self.setStyleSheet(MODERN_STYLE)
 
         self.table_model = PandasModel()
@@ -779,17 +777,10 @@ class WMSDashboard(QWidget):
         self.update_timer.timeout.connect(self.check_for_updates)
         self.update_timer.start()
         self.check_for_updates()
-        if '--smoke-test' not in sys.argv:
-            QTimer.singleShot(0,lambda:show_changes(self,save_config,automatic=True) if not self._closing else None)
 
     def _on_top_tab_changed(self, index):
         # Navigation is local; WMS data only loads on an explicit request.
         self.mainTabs.setCurrentIndex(index)
-
-    def open_sku_finder(self):
-        self.mainTabs.setCurrentIndex(2)
-        self.topTabs.setCurrentIndex(2)
-        self.sku_tab.input.setFocus()
 
     def check_for_updates(self):
         if self._closing:return
@@ -918,7 +909,7 @@ del /F /Q "{backup_exe}" >nul 2>&1
         header_left=QWidget()
         left_header=QHBoxLayout(header_left); left_header.setContentsMargins(0,0,0,0); left_header.setSpacing(4)
         header_right=QWidget(); right_header=QHBoxLayout(header_right); right_header.setContentsMargins(0,0,0,0); right_header.setSpacing(4)
-        # Keep the WMS controls and navigation on separate rows. Three navigation
+        # Keep the WMS controls and navigation on separate rows. Two navigation
         # tabs must never be squeezed between the login/status and tool buttons.
         global_top.addWidget(header_left,0)
         global_top.addStretch(1)
@@ -926,7 +917,6 @@ del /F /Q "{backup_exe}" >nul 2>&1
         self.topTabs=QTabBar()
         self.topTabs.addTab('⚡ COT')
         self.topTabs.addTab('📊 Excel / Outbound')
-        self.topTabs.addTab('🔍 Tìm SKU')
         self.topTabs.setObjectName('intraMainNav')
         self.topTabs.setExpanding(False)
         self.topTabs.setUsesScrollButtons(False)
@@ -1181,9 +1171,6 @@ del /F /Q "{backup_exe}" >nul 2>&1
         excel_root.addLayout(body, 1)
 
         self.mainTabs.addTab(self.excelTab, "📊 Excel / Outbound")
-        # The SKU picker is now a real tab, not an extra window.
-        self.sku_tab=SkuTaskDialog(self.cotTab.bridge,self.mainTabs,embedded=True)
-        self.mainTabs.addTab(self.sku_tab, '🔍 Tìm SKU')
 
         self.connection_menu=QMenu(self)
         self.connection_menu.addAction('Mở Chrome riêng / Đăng nhập WMS',lambda:self.choose_wms_connection('chrome'))
@@ -1223,8 +1210,8 @@ del /F /Q "{backup_exe}" >nul 2>&1
         shortcut_select_all.activated.connect(self.table.selectAll)
 
     def choose_wms_connection(self,mode):
-        if self.cotTab.busy or (self.sku_tab and self.sku_tab.searcher.busy):
-            QMessageBox.information(self,'Đang tải','Hãy đợi tải COT hoàn tất hoặc dừng tìm SKU trước khi đổi kết nối.');return
+        if self.cotTab.busy:
+            QMessageBox.information(self,'Đang tải','Hãy đợi tải COT hoàn tất trước khi đổi kết nối.');return
         if mode=='chrome':self.cotTab.bridge.connect_chrome()
         else:
             from extension_bridge import show_extension_setup
@@ -1789,7 +1776,6 @@ del /F /Q "{backup_exe}" >nul 2>&1
 
     def closeEvent(self, event):
         self._closing=True
-        if self.sku_tab is not None:self.sku_tab.searcher.cancel()
         self.update_timer.stop()
         self._pending_load = None
         if (self.cotTab.parser and self.cotTab.parser.isRunning()) or not self.cotTab.bridge.stop():

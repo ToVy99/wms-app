@@ -61,5 +61,4 @@ jobs:
           path: |
             smoke-test-result.json
             smoke-gui.png
-            smoke-sku.png
           if-no-files-found: ignore
