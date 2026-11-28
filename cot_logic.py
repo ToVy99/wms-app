@@ -4,7 +4,7 @@ import io
 import json
 import unicodedata
 import zipfile
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from openpyxl import load_workbook
 
 ORIGIN = 'https://wms.ssc.shopee.vn'
@@ -28,11 +28,28 @@ def time_range(day, carrier, cot):
         end += timedelta(days=1)
     return beg, end
 
-def export_body(beg, end, channels):
+def exht_range(day, carrier, cot):
+    if not cot.get('exht_enabled', False):
+        return None
+    return time_range(day, carrier, {'start':cot.get('exht_start',cot['start']),
+                                     'end':cot.get('exht_end',cot['end'])})
+
+
+def exht_params(bounds):
+    if bounds is None:
+        return {}
+    vn = timezone(timedelta(hours=7))
+    beg,end = bounds
+    return {'beg_cut_off_time':int(beg.replace(tzinfo=vn).timestamp()),
+            'end_cut_off_time':int(end.replace(tzinfo=vn).timestamp())}
+
+
+def export_body(beg, end, channels, exht=None):
     if not channels:
         raise ValueError("Chưa có mã nhà vận chuyển cho nhóm COT.")
     a,b = int(beg.timestamp()),int(end.timestamp())
     extra = dict(beg_ctime=a,end_ctime=b,channel_id_list=list(channels),from_listpage=1,include_sku_list=1,order_type=0,date_ref=0,time_from=a,time_to=b)
+    extra.update(exht_params(exht))
     return dict(export_module=2,task_type=722,extra_data=json.dumps(extra,separators=(',',':')))
 
 def choose_job(jobs, old_ids, started, task_id=None):

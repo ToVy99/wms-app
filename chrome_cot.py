@@ -16,9 +16,9 @@ from chrome_visibility import set_chrome_visible
 from urllib.parse import urlsplit
 
 from PySide6.QtCore import QObject, QThread, Signal, Slot, QTimer, QDate, Qt
-from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QComboBox, QDateEdit, QTableWidget, QTableWidgetItem, QAbstractItemView, QHeaderView, QDialog, QDialogButtonBox, QTimeEdit, QLineEdit, QTextEdit, QMessageBox, QGridLayout, QFrame, QProgressBar, QSizePolicy, QScrollArea, QFileDialog, QMenu)
+from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QComboBox, QDateEdit, QTableWidget, QTableWidgetItem, QAbstractItemView, QHeaderView, QDialog, QDialogButtonBox, QTimeEdit, QCheckBox, QLineEdit, QTextEdit, QMessageBox, QGridLayout, QFrame, QProgressBar, QSizePolicy, QScrollArea, QFileDialog, QMenu)
 from playwright.sync_api import sync_playwright
-from cot_logic import DEFAULT_CONFIG, time_range, export_body, choose_job, parse_report, status_name, progress, URL_EXPORT_LIST, URL_EXPORT, URL_ORDER
+from cot_logic import DEFAULT_CONFIG, time_range, exht_range, exht_params, export_body, choose_job, parse_report, status_name, progress, URL_EXPORT_LIST, URL_EXPORT, URL_ORDER
 from cot_widgets import CopyTable, SlidingOrders, LoadingSpinner
 import base64
 import copy
@@ -369,8 +369,7 @@ class NativeBridge(QObject):
         self.session_message='Chưa kết nối WMS.'
         self.mode='chrome'; self.workers={}; self.states={}; self.inflight=set()
         self.auto_hide=bool(config.get('chrome_auto_hide',True))
-        value=config.get('chrome_auto_hide_seconds',10)
-        self.hide_delay=value if type(value) is int and 0<=value<=300 else 10
+        self.hide_delay=10
         self._on_connected={}
         self._reconnect_budget=0
 
@@ -394,7 +393,7 @@ class NativeBridge(QObject):
 
     def set_auto_hide(self,enabled,seconds=None):
         self.auto_hide=bool(enabled)
-        if seconds is not None:self.hide_delay=max(0,min(300,int(seconds)))
+        self.hide_delay=10
         self.config['chrome_auto_hide']=self.auto_hide
         self.config['chrome_auto_hide_seconds']=self.hide_delay
         self.save_config(self.config)
@@ -694,6 +693,7 @@ class ChromeCotTab(QWidget):
         self.table=CopyTable(0,10); self.table.setHorizontalHeaderLabels(['Chọn','OBVN','Order SN','Trạng thái','Mã rổ / BSK','Area','SKU Name','Create Time','Cut off Time','Picking ID'])
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers); self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+        self.table.horizontalHeader().moveSection(9,5)  # Picking ID beside BSK; logical indexes unchanged.
         self.table.horizontalHeader().setStretchLastSection(True); self.table.setColumnWidth(0,45)
         for col,width in [(1,180),(2,190),(3,120),(4,170),(5,80),(6,240),(7,160)]: self.table.setColumnWidth(col,width)
         self.table.itemChanged.connect(self.check_changed); lower.addWidget(self.table,1)
@@ -738,12 +738,16 @@ class ChromeCotTab(QWidget):
     def current_range(self):
         key=self.carrier.currentData(); c=self.config[key]; cot=next(x for x in c['cots'] if x['id']==self.cot_id)
         beg,end=time_range(self.date.date().toString('yyyy-MM-dd'),c,cot)
+        bounds=exht_range(self.date.date().toString('yyyy-MM-dd'),c,cot)
+        if bounds is not None: c=dict(c,_exht_range=bounds)
         return key,c,beg,end
 
     def scope_changed(self,*_):
         for cid,b in self.cot_buttons: b.setChecked(cid==self.cot_id)
         _,c,beg,end=self.current_range()
         self.range_label.setText(f"{c['name']} · Create Time · {beg:%d/%m/%Y %H:%M} → {end:%d/%m/%Y %H:%M}")
+        if c.get('_exht_range'):
+            a,b=c['_exht_range']; self.range_label.setText(self.range_label.text()+f' · ExHT {a:%d/%m %H:%M} → {b:%d/%m %H:%M}')
         self.update_dataset_note()
         if self.loaded_scope is None and not self.orders:self.render_all()
         self.message.setText('Chọn COT và bấm Tải dữ liệu. Chưa gọi WMS.')
@@ -755,6 +759,8 @@ class ChromeCotTab(QWidget):
         stale=self.loading_dataset or self.refresh_failed or self.loaded_scope!=self.current_range()
         prefix='Đang hiển thị dữ liệu lần tải trước' if stale else 'Dữ liệu đang hiển thị'
         self.dataset_note.setText(f"{prefix} · {c['name']} · {beg:%d/%m/%Y %H:%M} → {end:%d/%m/%Y %H:%M}")
+        if c.get('_exht_range'):
+            a,b=c['_exht_range']; self.dataset_note.setText(self.dataset_note.text()+f' · ExHT {a:%d/%m %H:%M} → {b:%d/%m %H:%M}')
         self.dataset_note.show()
 
     def set_stage(self,text):
@@ -811,7 +817,7 @@ class ChromeCotTab(QWidget):
     def got_old_jobs(self,data):
         self.old_ids={str(j.get('task_id')) for j in (data or {}).get('list',[])}
         self.started=int(time.time())
-        self.request(dict(type='WMS_POST',url=URL_EXPORT,body=export_body(self.scope[2],self.scope[3],self.scope[1]["channels"])),self.created)
+        self.request(dict(type='WMS_POST',url=URL_EXPORT,body=export_body(self.scope[2],self.scope[3],self.scope[1]["channels"],self.scope[1].get('_exht_range'))),self.created)
 
     def created(self,data):
         self.set_stage('Đang chờ WMS…')
@@ -973,6 +979,7 @@ class ChromeCotTab(QWidget):
             self.set_busy(True); self.set_stage('Đang nạp Area…'); self.area_map={}; self.area_page=1; self.area_code=code
             _,c,beg,end=self.loaded_scope or self.current_range()
             self.area_body=dict(order_status_list=str(code),beg_ctime=int(beg.timestamp()),end_ctime=int(end.timestamp()),pageno=1,count=200,is_get_total=1)
+            self.area_body.update(exht_params(c.get('_exht_range')))
             if c['channels']: self.area_body['channel_id_list']=c['channels']
             self.message.setText('Đang nạp Area · '+status_name(code)); self.fetch_area_page()
 
@@ -1080,29 +1087,41 @@ class ChromeCotTab(QWidget):
 
     def open_settings(self):
         dialog=QDialog(self); dialog.setWindowTitle('Khung giờ COT'); layout=QVBoxLayout(dialog); entries=[]
+        scroll=QScrollArea(dialog); scroll.setWidgetResizable(True); layout.addWidget(scroll)
+        content=QWidget(); scroll.setWidget(content); form=QVBoxLayout(content)
+        dialog.resize(850,650)
         for key,c in self.config.items():
-            layout.addWidget(QLabel(c['name']))
+            form.addWidget(QLabel(c['name']))
             for cot in c['cots']:
-                row=QHBoxLayout(); layout.addLayout(row)
+                row=QHBoxLayout(); form.addLayout(row)
                 nm=QLineEdit(cot['name']); a=QTimeEdit(); b=QTimeEdit()
                 from PySide6.QtCore import QTime
                 for w,hm in [(a,cot['start']),(b,cot['end'])]: w.setDisplayFormat('HH:mm'); w.setTime(QTime.fromString(hm,'HH:mm'))
                 for w in (nm,a,b): row.addWidget(w)
-                entries.append((key,cot['id'],nm,a,b))
+                row.addWidget(QLabel('ExHT'))
+                exa=QTimeEdit(); exb=QTimeEdit(); apply=QCheckBox('Áp dụng')
+                apply.setChecked(bool(cot.get('exht_enabled',False)))
+                for w,hm in [(exa,cot.get('exht_start',cot['start'])),(exb,cot.get('exht_end',cot['end']))]:
+                    w.setDisplayFormat('HH:mm'); w.setTime(QTime.fromString(hm,'HH:mm')); w.setEnabled(apply.isChecked()); row.addWidget(w)
+                    apply.toggled.connect(w.setEnabled)
+                row.addWidget(apply)
+                entries.append((key,cot['id'],nm,a,b,exa,exb,apply))
         reset=QPushButton('Khôi phục khung giờ mặc định'); layout.addWidget(reset)
         def reset_values():
-            for key,cid,nm,a,b in entries:
+            for key,cid,nm,a,b,exa,exb,apply in entries:
                 cot=next(x for x in DEFAULT_CONFIG[key]['cots'] if x['id']==cid)
                 nm.setText(cot['name']); a.setTime(QTime.fromString(cot['start'],'HH:mm')); b.setTime(QTime.fromString(cot['end'],'HH:mm'))
+                exa.setTime(QTime.fromString(cot['start'],'HH:mm')); exb.setTime(QTime.fromString(cot['end'],'HH:mm')); apply.setChecked(False)
         reset.clicked.connect(reset_values)
         buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Save|QDialogButtonBox.StandardButton.Cancel); layout.addWidget(buttons)
         buttons.accepted.connect(dialog.accept); buttons.rejected.connect(dialog.reject)
         if hasattr(self.window(),'theme_controller'):self.window().theme_controller.apply()
         if dialog.exec()!=QDialog.DialogCode.Accepted:return
         updated=copy.deepcopy(self.config)
-        for key,cid,nm,a,b in entries:
+        for key,cid,nm,a,b,exa,exb,apply in entries:
             cot=next(x for x in updated[key]['cots'] if x['id']==cid)
-            cot.update(name=nm.text().strip() or cot['name'],start=a.time().toString('HH:mm'),end=b.time().toString('HH:mm'))
+            cot.update(name=nm.text().strip() or cot['name'],start=a.time().toString('HH:mm'),end=b.time().toString('HH:mm'),
+                       exht_start=exa.time().toString('HH:mm'),exht_end=exb.time().toString('HH:mm'),exht_enabled=apply.isChecked())
         old=self.bridge.config.get('cot_web_v14',{})
         self.bridge.config['cot_web_v14']=dict(old,intracityConfigV11=updated)
         if not self.bridge.save_config(self.bridge.config):

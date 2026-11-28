@@ -9,7 +9,7 @@ $python = Join-Path $PSScriptRoot '.venv-build\Scripts\python.exe'
 if ($LASTEXITCODE -ne 0) { throw 'Khong cap nhat duoc pip.' }
 & $python -m pip install -r requirements-build.txt
 if ($LASTEXITCODE -ne 0) { throw 'Cai dependency that bai.' }
-& $python -m unittest test_native_cot test_theme test_release33 test_sku_finder test_bridge34 test_native_ui_static test_area_buttons_release34 test_chrome_persistent test_auto_hide_reconnect
+& $python -m unittest test_native_cot test_theme test_release33 test_sku_finder test_bridge34 test_native_ui_static test_area_buttons_release34 test_chrome_persistent test_auto_hide_reconnect test_exht_per_cot
 if ($LASTEXITCODE -ne 0) { throw 'COT behavior verification failed.' }
 # Limit DLL discovery to this Python installation and Windows. Unrelated tools
 # on PATH can otherwise inject incompatible ICU/OpenSSL/UCRT DLLs into the EXE.

@@ -984,8 +984,6 @@ del /F /Q "{backup_exe}" >nul 2>&1
         self.themeChoice.setToolTip('Theo máy tự chuyển theo giao diện Windows; lựa chọn được lưu cho lần mở sau.')
         self.themeChoice.setFixedWidth(95)
         right_header.addWidget(self.themeChoice)
-        self.changes_button=QPushButton('Xem thay đổi'); self.changes_button.clicked.connect(lambda:show_changes(self,save_config))
-        right_header.addWidget(self.changes_button)
 
         self.anim_timer = QTimer(self)
         self.anim_timer.timeout.connect(self._update_loading_animation)
@@ -1196,14 +1194,6 @@ del /F /Q "{backup_exe}" >nul 2>&1
         self.actionAutoHide.setCheckable(True)
         self.actionAutoHide.setChecked(bridge.auto_hide)
         self.actionAutoHide.toggled.connect(lambda enabled:bridge.set_auto_hide(enabled))
-        delay_menu=self.connection_menu.addMenu('Thời gian chờ trước khi ẩn')
-        self.chromeDelayActions={}
-        for seconds in (10,15,30,60,120):
-            action=delay_menu.addAction(f'{seconds} giây')
-            action.setCheckable(True)
-            action.setChecked(seconds==bridge.hide_delay)
-            action.triggered.connect(lambda _,value=seconds:self.change_chrome_hide_delay(value))
-            self.chromeDelayActions[seconds]=action
         self.btnLoginWMS.setMenu(self.connection_menu)
 
         # ===== Signal Excel hiện có =====
@@ -1239,10 +1229,6 @@ del /F /Q "{backup_exe}" >nul 2>&1
         else:
             from extension_bridge import show_extension_setup
             show_extension_setup(self,self.cotTab.bridge)
-
-    def change_chrome_hide_delay(self,seconds):
-        self.cotTab.bridge.set_auto_hide(self.actionAutoHide.isChecked(),seconds)
-        for value,action in self.chromeDelayActions.items():action.setChecked(value==seconds)
 
     def _chrome_visibility_changed(self,visible):
         self._chrome_is_visible=visible
@@ -1776,7 +1762,11 @@ del /F /Q "{backup_exe}" >nul 2>&1
             return
 
         existing_allowed_cols = [col for col in ALLOWED_COLUMNS if col in df.columns]
-        display_df = df[existing_allowed_cols]
+        # Only the table order changes; search and file export keep ALLOWED_COLUMNS.
+        display_order = [col for col in existing_allowed_cols if col not in ('Picking ID','Device ID')]
+        insert_at = display_order.index('Wave Type') + 1 if 'Wave Type' in display_order else min(5,len(display_order))
+        display_order[insert_at:insert_at] = [col for col in ('Picking ID','Device ID') if col in existing_allowed_cols]
+        display_df = df[display_order]
 
         self.table_model.update_data(display_df, search_keyword=search_keyword)
         self.update_bottom_status_bar()

@@ -3,10 +3,13 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QTextBrowser, QPushButton, QMessageBox
 
 VERSION='3.4'
-RELEASE_ID='3.4-chrome-auto-hide-10s-20261029'
+RELEASE_ID='3.4-exht-per-cot-20261128'
 TITLE='IntraCity 3.4'
 NOTES='''<h2>Có gì mới trong IntraCity 3.4?</h2>
 <ul>
+<li><b>ExHT:</b> Mỗi COT có khung ExHT riêng, bật Áp dụng để lọc cùng Create Time.</li>
+<li><b>Cột hiển thị:</b> Picking ID gần mã rổ trong COT; Picking ID và Device ID ngay sau Wave Type trong Excel / Outbound.</li>
+<li><b>Gọn menu:</b> Cố định thời gian ẩn Chrome 10 giây, bỏ nút Xem thay đổi.</li>
 <li><b>Tìm SKU thành tab chính:</b> COT / Excel–Outbound / Tìm SKU cùng một thanh chức năng, không mở cửa sổ riêng.</li>
 <li><b>Gọn ứng dụng:</b> Gỡ phần năng suất không còn sử dụng và thành phần phụ thuộc.</li>
 <li><b>Ẩn Chrome sau 10 giây:</b> Có nút Ẩn/Hiện, chờ chọn kho sau khi đăng nhập lần đầu; tự kết nối lại khi bấm Tải dữ liệu hoặc Tìm SKU.</li>
@@ -19,7 +22,7 @@ NOTES='''<h2>Có gì mới trong IntraCity 3.4?</h2>
 <li><b>Excel / Outbound:</b> Giữ nguyên logic COT, lọc, thống kê và xuất dữ liệu.</li>
 </ul>
 <p><b>Chrome quản lý phiên trong hồ sơ người dùng trên máy, không ghi thông tin xác thực vào mã nguồn.</b></p>
-<p><i>Thông báo hiện lần đầu. Bấm “Đã hiểu” để đóng, hoặc chọn “Xem thay đổi”.</i></p>
+<p><i>Thông báo hiện lần đầu. Bấm “Đã hiểu” để đóng.</i></p>
 <p><b>Đỗ Rê Mon♥!</b></p>'''
 
 def show_changes(window,save_config,automatic=False):

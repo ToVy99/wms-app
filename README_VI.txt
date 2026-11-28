@@ -150,7 +150,7 @@ CẬP NHẬT 3.3:
 - Chọn ô/cột màu vàng và Ctrl+C, thêm cột Picking ID và bảng Picking ID/BSK.
 - Mã rổ chỉ hiện cho Picked, bỏ tổng trên nút Picked có mã rổ.
 - Lưu Excel gốc lưu nguyên bytes lần tải gần nhất (XLSX/ZIP), không gọi WMS.
-- Có gì mới hiện lần đầu phiên bản; Đã hiểu để lưu, Xem thay đổi để đọc lại.
+- Có gì mới hiện lần đầu bản cập nhật; Đã hiểu để lưu.
 
 CẬP NHẬT 3.3.1:
 - Giữ dữ liệu cũ và bộ lọc đến khi đọc report mới thành công; lỗi vẫn giữ bảng cũ.
@@ -177,3 +177,5 @@ CẬP NHẬT 3.4.2 (chỉ công cụ tìm Task theo SKU):
 - API vẫn chạy tuần tự để hạn chế tải server; chỉ bắt đầu khi bấm tìm.
 
 CẬP NHẬT 3.4.2: Tìm SKU chạy thực sự song song trong Chrome: tối đa 5 trang đơn/lượt và 6 SN tra Task; bỏ nghỉ 300ms. Giữ thử lại 2 lần, lỗi SN riêng và giới hạn dữ liệu của tiện ích. Nút Dừng hủy fetch SKU đang chạy. COT/Excel không đổi.
+
+Cập nhật 3.4 ExHT: Mỗi COT có giờ ExHT riêng và ô Áp dụng (mặc định tắt). Bật để lọc cùng Create Time; tắt để tải như trước. Ngày ExHT theo quy ước ngày của COT, giờ qua đêm sang ngày kế tiếp (SPX CK: hôm trước đến hôm nay). Thời gian tự ẩn Chrome cố định 10 giây.
