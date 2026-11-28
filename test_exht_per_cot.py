@@ -37,4 +37,24 @@ class ExHTTests(unittest.TestCase):
         saved=json.loads(json.dumps(c)); self.assertEqual(saved,c)
         self.assertIsNone(exht_range('2026-11-28',saved,saved['cots'][0]))
         self.assertEqual(exht_range('2026-11-28',saved,saved['cots'][1]),(datetime(2026,11,28,13),datetime(2026,11,28,15)))
+    def test_all_carriers_off_matches_legacy_for_custom_and_overnight_times(self):
+        for key,carrier in DEFAULT_CONFIG.items():
+            for cot in carrier['cots']:
+                for day in ('2026-11-28','2026-12-31','2027-01-01'):
+                    for custom in (False,True):
+                        saved=copy.deepcopy(cot)
+                        if custom: saved.update(start='00:00',end='13:30')
+                        saved.update(exht_enabled=False,exht_start='18:00',exht_end='04:00')
+                        beg,end=time_range(day,carrier,saved)
+                        a,b=int(beg.timestamp()),int(end.timestamp())
+                        expected=dict(beg_ctime=a,end_ctime=b,channel_id_list=list(carrier['channels']),from_listpage=1,include_sku_list=1,order_type=0,date_ref=0,time_from=a,time_to=b)
+                        actual=export_body(beg,end,carrier['channels'],exht_range(day,carrier,saved))
+                        self.assertEqual(actual,dict(export_module=2,task_type=722,extra_data=json.dumps(expected,separators=(',',':'))))
+
+    def test_only_boolean_true_enables_exht(self):
+        c=copy.deepcopy(DEFAULT_CONFIG['intra']);cot=c['cots'][0]
+        for value in (False,None,'false','0',0,'true'):
+            cot['exht_enabled']=value
+            self.assertIsNone(exht_range('2026-11-28',c,cot))
+
 if __name__=='__main__':unittest.main()

@@ -739,7 +739,9 @@ class ChromeCotTab(QWidget):
         key=self.carrier.currentData(); c=self.config[key]; cot=next(x for x in c['cots'] if x['id']==self.cot_id)
         beg,end=time_range(self.date.date().toString('yyyy-MM-dd'),c,cot)
         bounds=exht_range(self.date.date().toString('yyyy-MM-dd'),c,cot)
-        if bounds is not None: c=dict(c,_exht_range=bounds)
+        c=dict(c)
+        c.pop('_exht_range',None)  # Never reuse a previous ExHT range.
+        if bounds is not None: c['_exht_range']=bounds
         return key,c,beg,end
 
     def scope_changed(self,*_):
@@ -817,7 +819,16 @@ class ChromeCotTab(QWidget):
     def got_old_jobs(self,data):
         self.old_ids={str(j.get('task_id')) for j in (data or {}).get('list',[])}
         self.started=int(time.time())
-        self.request(dict(type='WMS_POST',url=URL_EXPORT,body=export_body(self.scope[2],self.scope[3],self.scope[1]["channels"],self.scope[1].get('_exht_range'))),self.created)
+        _,carrier,beg,end=self.scope
+        bounds=carrier.get('_exht_range')
+        if bounds is None:
+            body=export_body(beg,end,carrier['channels'])  # Exact legacy Export.
+        else:
+            body=export_body(beg,end,carrier['channels'],bounds)
+        # Request parameters only (no cookies/tokens). Keep the actual sent
+        # payload visible via the status tooltip for comparison in WMS.
+        self.message.setToolTip(json.dumps(body,ensure_ascii=False,indent=2))
+        self.request(dict(type='WMS_POST',url=URL_EXPORT,body=body),self.created)
 
     def created(self,data):
         self.set_stage('Đang chờ WMS…')
@@ -1100,7 +1111,7 @@ class ChromeCotTab(QWidget):
                 for w in (nm,a,b): row.addWidget(w)
                 row.addWidget(QLabel('ExHT'))
                 exa=QTimeEdit(); exb=QTimeEdit(); apply=QCheckBox('Áp dụng')
-                apply.setChecked(bool(cot.get('exht_enabled',False)))
+                apply.setChecked(cot.get('exht_enabled') is True)
                 for w,hm in [(exa,cot.get('exht_start',cot['start'])),(exb,cot.get('exht_end',cot['end']))]:
                     w.setDisplayFormat('HH:mm'); w.setTime(QTime.fromString(hm,'HH:mm')); w.setEnabled(apply.isChecked()); row.addWidget(w)
                     apply.toggled.connect(w.setEnabled)
@@ -1126,4 +1137,7 @@ class ChromeCotTab(QWidget):
         self.bridge.config['cot_web_v14']=dict(old,intracityConfigV11=updated)
         if not self.bridge.save_config(self.bridge.config):
             self.bridge.config['cot_web_v14']=old; QMessageBox.warning(self,'COT','Không lưu được cài đặt.');return
+        selected_id=self.cot_id
         self.config=updated; self.fill_cots()
+        # Saving ExHT must not silently select another COT.
+        self.select_cot(selected_id)

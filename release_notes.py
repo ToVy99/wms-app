@@ -3,11 +3,11 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QTextBrowser, QPushButton, QMessageBox
 
 VERSION='3.4'
-RELEASE_ID='3.4-exht-per-cot-20261128'
+RELEASE_ID='3.4-exht-export-check-20261128'
 TITLE='IntraCity 3.4'
 NOTES='''<h2>Có gì mới trong IntraCity 3.4?</h2>
 <ul>
-<li><b>ExHT:</b> Mỗi COT có khung ExHT riêng, bật Áp dụng để lọc cùng Create Time.</li>
+<li><b>ExHT:</b> Mỗi COT có khung ExHT riêng; bật Áp dụng để lọc cùng Create Time, tắt để Export như cũ. Giữ COT đang chọn sau khi lưu; rê chuột lên dòng trạng thái tải để xem payload Export thực tế.</li>
 <li><b>Cột hiển thị:</b> Picking ID gần mã rổ trong COT; Picking ID và Device ID ngay sau Wave Type trong Excel / Outbound.</li>
 <li><b>Gọn menu:</b> Cố định thời gian ẩn Chrome 10 giây, bỏ nút Xem thay đổi.</li>
 <li><b>Tìm SKU thành tab chính:</b> COT / Excel–Outbound / Tìm SKU cùng một thanh chức năng, không mở cửa sổ riêng.</li>

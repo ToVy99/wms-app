@@ -29,7 +29,7 @@ def time_range(day, carrier, cot):
     return beg, end
 
 def exht_range(day, carrier, cot):
-    if not cot.get('exht_enabled', False):
+    if cot.get('exht_enabled') is not True:
         return None
     return time_range(day, carrier, {'start':cot.get('exht_start',cot['start']),
                                      'end':cot.get('exht_end',cot['end'])})
@@ -49,7 +49,8 @@ def export_body(beg, end, channels, exht=None):
         raise ValueError("Chưa có mã nhà vận chuyển cho nhóm COT.")
     a,b = int(beg.timestamp()),int(end.timestamp())
     extra = dict(beg_ctime=a,end_ctime=b,channel_id_list=list(channels),from_listpage=1,include_sku_list=1,order_type=0,date_ref=0,time_from=a,time_to=b)
-    extra.update(exht_params(exht))
+    if exht is not None:
+        extra.update(exht_params(exht))
     return dict(export_module=2,task_type=722,extra_data=json.dumps(extra,separators=(',',':')))
 
 def choose_job(jobs, old_ids, started, task_id=None):

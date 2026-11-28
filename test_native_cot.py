@@ -40,6 +40,36 @@ class NativeTests(unittest.TestCase):
         self.tab.carrier.setCurrentIndex(1);self.tab.date.setDate(QDate(2026,12,31));self.tab.select_cot('2')
         self.assertEqual(calls,[]);self.assertIsNone(self.tab.bridge.worker);self.assertEqual(self.tab.carrier.count(),4)
 
+    def test_save_exht_keeps_selected_cot_and_toggles_actual_export(self):
+        from unittest.mock import patch
+        from PySide6.QtWidgets import QDialog,QCheckBox,QTimeEdit
+        from PySide6.QtCore import QTime
+        self.tab.date.setDate(QDate(2026,11,28)); self.tab.select_cot('2')
+        original=copy.deepcopy(self.tab.current_range()); sent=[]
+        self.tab.request=lambda msg,callback:sent.append(msg)
+        def edit_settings(dialog,enabled):
+            checks=dialog.findChildren(QCheckBox); times=dialog.findChildren(QTimeEdit)
+            self.assertEqual(len(checks),12)
+            self.assertEqual(len(times),48)
+            checks[1].setChecked(enabled)
+            times[6].setTime(QTime(0,0)); times[7].setTime(QTime(14,55))
+            return QDialog.DialogCode.Accepted
+        for enabled in (True,False):
+            with patch.object(QDialog,'exec',lambda dialog:edit_settings(dialog,enabled)):
+                self.tab.open_settings()
+            self.assertEqual(self.tab.cot_id,'2')
+            scope=self.tab.current_range()
+            self.assertEqual(scope[2:],original[2:])
+            self.tab.scope=copy.deepcopy(scope); self.tab.got_old_jobs({'list':[]})
+            body=sent[-1]['body']; extra=json.loads(body['extra_data'])
+            self.assertEqual('beg_cut_off_time' in extra,enabled)
+            self.assertEqual('end_cut_off_time' in extra,enabled)
+            if enabled:
+                self.assertEqual(extra.pop('beg_cut_off_time'),1795798800)
+                self.assertEqual(extra.pop('end_cut_off_time'),1795852500)
+            self.assertEqual(extra,json.loads(export_body(*original[2:],original[1]['channels'])['extra_data']))
+            self.assertEqual(json.loads(self.tab.message.toolTip()),body)
+
     def test_grouped_area_counts_filter_and_missing_are_local(self):
         self.tab.orders=parse_report(fixture([[f'OB{i}','Picked','SPX Express','Hà Nội',f'SN{i}','Single',f'P{i}'] for i in range(7)]),'x.xlsx','intra')['orders']
         for o,area in zip(self.tab.orders,['A1','A2','D1','LC1','CF','A1,A2,LC2','-']):o['area']=area
