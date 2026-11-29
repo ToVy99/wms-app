@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 from PySide6.QtCore import QObject, QThread, Signal, Slot, QTimer, QDate, Qt
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QComboBox, QDateEdit, QTableWidget, QTableWidgetItem, QAbstractItemView, QHeaderView, QDialog, QDialogButtonBox, QTimeEdit, QCheckBox, QLineEdit, QTextEdit, QMessageBox, QGridLayout, QFrame, QProgressBar, QSizePolicy, QScrollArea, QFileDialog, QMenu)
 from playwright.sync_api import sync_playwright
-from cot_logic import DEFAULT_CONFIG, time_range, exht_range, exht_params, export_body, choose_job, parse_report, status_name, progress, URL_EXPORT_LIST, URL_EXPORT, URL_ORDER
+from cot_logic import DEFAULT_CONFIG, time_range, exht_day_offset, exht_range, exht_params, export_body, choose_job, parse_report, status_name, progress, URL_EXPORT_LIST, URL_EXPORT, URL_ORDER
 from cot_widgets import CopyTable, SlidingOrders, LoadingSpinner
 import base64
 import copy
@@ -1100,7 +1100,7 @@ class ChromeCotTab(QWidget):
         dialog=QDialog(self); dialog.setWindowTitle('Khung giờ COT'); layout=QVBoxLayout(dialog); entries=[]
         scroll=QScrollArea(dialog); scroll.setWidgetResizable(True); layout.addWidget(scroll)
         content=QWidget(); scroll.setWidget(content); form=QVBoxLayout(content)
-        dialog.resize(850,650)
+        dialog.resize(min(1050, self.screen().availableGeometry().width()-40),650)
         for key,c in self.config.items():
             form.addWidget(QLabel(c['name']))
             for cot in c['cots']:
@@ -1115,24 +1115,33 @@ class ChromeCotTab(QWidget):
                 for w,hm in [(exa,cot.get('exht_start',cot['start'])),(exb,cot.get('exht_end',cot['end']))]:
                     w.setDisplayFormat('HH:mm'); w.setTime(QTime.fromString(hm,'HH:mm')); w.setEnabled(apply.isChecked()); row.addWidget(w)
                     apply.toggled.connect(w.setEnabled)
-                row.addWidget(apply)
-                entries.append((key,cot['id'],nm,a,b,exa,exb,apply))
+                offset=QComboBox(); offset.setObjectName('exhtDayOffset')
+                offset.setToolTip('Ngày bắt đầu ExHT so với ngày chọn COT. Nếu qua 00:00, ngày kết thúc tự cộng 1 ngày.')
+                if c.get('previous'): offset.addItem('Như cũ',None)
+                for title,value in [('Ngày trước (-1)',-1),('Cùng ngày (0)',0),('Ngày sau (+1)',1),('Sau 2 ngày (+2)',2)]:
+                    offset.addItem(title,value)
+                offset.setCurrentIndex(offset.findData(exht_day_offset(c,cot)))
+                offset.setEnabled(apply.isChecked()); apply.toggled.connect(offset.setEnabled)
+                row.addWidget(offset); row.addWidget(apply)
+                entries.append((key,cot['id'],nm,a,b,exa,exb,offset,apply))
         reset=QPushButton('Khôi phục khung giờ mặc định'); layout.addWidget(reset)
         def reset_values():
-            for key,cid,nm,a,b,exa,exb,apply in entries:
+            for key,cid,nm,a,b,exa,exb,offset,apply in entries:
                 cot=next(x for x in DEFAULT_CONFIG[key]['cots'] if x['id']==cid)
                 nm.setText(cot['name']); a.setTime(QTime.fromString(cot['start'],'HH:mm')); b.setTime(QTime.fromString(cot['end'],'HH:mm'))
                 exa.setTime(QTime.fromString(cot['start'],'HH:mm')); exb.setTime(QTime.fromString(cot['end'],'HH:mm')); apply.setChecked(False)
+                offset.setCurrentIndex(offset.findData(exht_day_offset(DEFAULT_CONFIG[key],cot)))
         reset.clicked.connect(reset_values)
         buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Save|QDialogButtonBox.StandardButton.Cancel); layout.addWidget(buttons)
         buttons.accepted.connect(dialog.accept); buttons.rejected.connect(dialog.reject)
         if hasattr(self.window(),'theme_controller'):self.window().theme_controller.apply()
         if dialog.exec()!=QDialog.DialogCode.Accepted:return
         updated=copy.deepcopy(self.config)
-        for key,cid,nm,a,b,exa,exb,apply in entries:
+        for key,cid,nm,a,b,exa,exb,offset,apply in entries:
             cot=next(x for x in updated[key]['cots'] if x['id']==cid)
             cot.update(name=nm.text().strip() or cot['name'],start=a.time().toString('HH:mm'),end=b.time().toString('HH:mm'),
-                       exht_start=exa.time().toString('HH:mm'),exht_end=exb.time().toString('HH:mm'),exht_enabled=apply.isChecked())
+                       exht_start=exa.time().toString('HH:mm'),exht_end=exb.time().toString('HH:mm'),exht_enabled=apply.isChecked(),
+                       exht_day_offset=offset.currentData())
         old=self.bridge.config.get('cot_web_v14',{})
         self.bridge.config['cot_web_v14']=dict(old,intracityConfigV11=updated)
         if not self.bridge.save_config(self.bridge.config):

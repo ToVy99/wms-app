@@ -16,7 +16,7 @@ class ExHTTests(unittest.TestCase):
 
     def test_enabled_only_adds_two_fields(self):
         c=copy.deepcopy(DEFAULT_CONFIG['intra']); cot=c['cots'][0]
-        cot.update(exht_enabled=True,exht_start='00:00',exht_end='14:55')
+        cot.update(exht_enabled=True,exht_start='00:00',exht_end='14:55',exht_day_offset=0)
         beg,end=time_range('2026-11-28',c,cot)
         original=export_body(beg,end,c['channels']); result=export_body(beg,end,c['channels'],exht_range('2026-11-28',c,cot))
         extra=json.loads(result['extra_data'])
@@ -30,6 +30,7 @@ class ExHTTests(unittest.TestCase):
         for key,expected in [('intra',(datetime(2026,11,28,18),datetime(2026,11,29,4))),('spxck',(datetime(2026,11,27,18),datetime(2026,11,28,4)))]:
             c=copy.deepcopy(DEFAULT_CONFIG[key]);cot=c['cots'][0]
             cot.update(exht_enabled=True,exht_start='18:00',exht_end='04:00')
+            if key=='intra': cot['exht_day_offset']=0
             self.assertEqual(exht_range('2026-11-28',c,cot),expected)
 
     def test_config_roundtrip(self):
@@ -56,5 +57,44 @@ class ExHTTests(unittest.TestCase):
         for value in (False,None,'false','0',0,'true'):
             cot['exht_enabled']=value
             self.assertIsNone(exht_range('2026-11-28',c,cot))
+
+    def test_intra_defaults_follow_approved_dates(self):
+        c=copy.deepcopy(DEFAULT_CONFIG['intra'])
+        cases=[('00:01','03:01',datetime(2026,11,29,0,1),datetime(2026,11,29,3,1)),
+               ('03:01','06:01',datetime(2026,11,29,3,1),datetime(2026,11,29,6,1)),
+               ('06:01','20:01',datetime(2026,11,28,6,1),datetime(2026,11,28,20,1)),
+               ('20:01','00:01',datetime(2026,11,28,20,1),datetime(2026,11,29,0,1))]
+        for cot,(a,b,beg,end) in zip(c['cots'],cases):
+            cot.update(exht_enabled=True,exht_start=a,exht_end=b)
+            self.assertEqual(exht_range('2026-11-28',c,cot),(beg,end))
+
+    def test_explicit_offsets_and_rollover_for_every_carrier(self):
+        from datetime import timedelta
+        for c in DEFAULT_CONFIG.values():
+            for cot in c['cots']:
+                for offset in (-1,0,1,2):
+                    for a,b in [('20:01','00:01'),('00:01','03:01'),('17:00','17:00')]:
+                        saved=dict(cot,exht_enabled=True,exht_start=a,exht_end=b,exht_day_offset=offset)
+                        base=datetime(2026,12,31)+timedelta(days=offset)
+                        beg=datetime.strptime(base.strftime('%Y-%m-%d')+' '+a,'%Y-%m-%d %H:%M')
+                        end=datetime.strptime(base.strftime('%Y-%m-%d')+' '+b,'%Y-%m-%d %H:%M')
+                        if b<=a: end+=timedelta(days=1)
+                        self.assertEqual(exht_range('2026-12-31',c,saved),(beg,end))
+                        create=time_range('2026-12-31',c,cot)
+                        body=export_body(*create,c['channels'],(beg,end))
+                        extra=json.loads(body['extra_data'])
+                        self.assertEqual(extra.pop('beg_cut_off_time'),exht_params((beg,end))['beg_cut_off_time'])
+                        self.assertEqual(extra.pop('end_cut_off_time'),exht_params((beg,end))['end_cut_off_time'])
+                        self.assertEqual(extra,json.loads(export_body(*create,c['channels'])['extra_data']))
+                        saved['exht_enabled']=False
+                        self.assertIsNone(exht_range('2026-12-31',c,saved))
+
+    def test_other_carrier_legacy_dates_are_unchanged(self):
+        for key in ('aha','sdd','spxck'):
+            c=DEFAULT_CONFIG[key]
+            for cot in c['cots']:
+                for a,b in [('08:00','13:00'),('20:01','00:01'),('17:00','17:00')]:
+                    saved=dict(cot,exht_enabled=True,exht_start=a,exht_end=b)
+                    self.assertEqual(exht_range('2026-11-28',c,saved),time_range('2026-11-28',c,{'start':a,'end':b}))
 
 if __name__=='__main__':unittest.main()

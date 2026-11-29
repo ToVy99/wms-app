@@ -42,7 +42,7 @@ class NativeTests(unittest.TestCase):
 
     def test_save_exht_keeps_selected_cot_and_toggles_actual_export(self):
         from unittest.mock import patch
-        from PySide6.QtWidgets import QDialog,QCheckBox,QTimeEdit
+        from PySide6.QtWidgets import QDialog,QCheckBox,QTimeEdit,QComboBox
         from PySide6.QtCore import QTime
         self.tab.date.setDate(QDate(2026,11,28)); self.tab.select_cot('2')
         original=copy.deepcopy(self.tab.current_range()); sent=[]
@@ -51,7 +51,11 @@ class NativeTests(unittest.TestCase):
             checks=dialog.findChildren(QCheckBox); times=dialog.findChildren(QTimeEdit)
             self.assertEqual(len(checks),12)
             self.assertEqual(len(times),48)
+            offsets=[w for w in dialog.findChildren(QComboBox) if w.objectName()=='exhtDayOffset']
+            self.assertEqual(len(offsets),12)
+            self.assertEqual(offsets[0].currentData(),1)
             checks[1].setChecked(enabled)
+            offsets[1].setCurrentIndex(offsets[1].findData(1))
             times[6].setTime(QTime(0,0)); times[7].setTime(QTime(14,55))
             return QDialog.DialogCode.Accepted
         for enabled in (True,False):
@@ -65,8 +69,9 @@ class NativeTests(unittest.TestCase):
             self.assertEqual('beg_cut_off_time' in extra,enabled)
             self.assertEqual('end_cut_off_time' in extra,enabled)
             if enabled:
-                self.assertEqual(extra.pop('beg_cut_off_time'),1795798800)
-                self.assertEqual(extra.pop('end_cut_off_time'),1795852500)
+                self.assertEqual(extra.pop('beg_cut_off_time'),1795798800+86400)
+                self.assertEqual(extra.pop('end_cut_off_time'),1795852500+86400)
+            self.assertEqual(self.tab.config['intra']['cots'][1]['exht_day_offset'],1)
             self.assertEqual(extra,json.loads(export_body(*original[2:],original[1]['channels'])['extra_data']))
             self.assertEqual(json.loads(self.tab.message.toolTip()),body)
 

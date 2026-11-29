@@ -159,4 +159,4 @@ CẬP NHẬT 3.4:
 - Cửa sổ mở vừa vùng màn hình, có thể phóng to. Màn nhỏ có thanh cuộn dự phòng.
 - Bỏ tab Tìm SKU; các cột SKU Name và tìm kiếm trong bảng đơn giữ nguyên.
 
-Cập nhật 3.4 ExHT: Mỗi COT có giờ ExHT riêng và ô Áp dụng (mặc định tắt). Bật để lọc cùng Create Time; tắt để tải như trước. Ngày ExHT theo quy ước ngày của COT, giờ qua đêm sang ngày kế tiếp (SPX CK: hôm trước đến hôm nay). Thời gian tự ẩn Chrome cố định 10 giây.
+Cập nhật 3.4 ExHT: Mỗi COT có giờ ExHT riêng và ô Áp dụng (mặc định tắt). Bật để lọc cùng Create Time; tắt để tải như trước. Ngày bắt đầu ExHT có thể chọn -1/0/+1/+2 so với ngày chọn COT; giờ kết thúc qua 00:00 tự sang ngày kế tiếp. Intra City COT 1/2 mặc định +1, COT 3/4 mặc định 0; AhaMove/SDD giữ 0; SPX CK giữ tùy chọn Như cũ cho cấu hình hiện có. Thời gian tự ẩn Chrome cố định 10 giây.

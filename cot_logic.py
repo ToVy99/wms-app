@@ -28,11 +28,29 @@ def time_range(day, carrier, cot):
         end += timedelta(days=1)
     return beg, end
 
+def exht_day_offset(carrier, cot):
+    """Offset from the selected COT date; None preserves the old SPX CK rule."""
+    value = cot.get('exht_day_offset')
+    if type(value) is int and value in (-1, 0, 1, 2):
+        return value
+    if carrier.get('previous'):
+        return None
+    if carrier.get('name') == DEFAULT_CONFIG['intra']['name'] and cot.get('id') in ('1','2'):
+        return 1
+    return 0
+
+
 def exht_range(day, carrier, cot):
     if cot.get('exht_enabled') is not True:
         return None
-    return time_range(day, carrier, {'start':cot.get('exht_start',cot['start']),
-                                     'end':cot.get('exht_end',cot['end'])})
+    offset = exht_day_offset(carrier,cot)
+    hours = {'start':cot.get('exht_start',cot['start']),
+             'end':cot.get('exht_end',cot['end'])}
+    if offset is None:
+        return time_range(day,carrier,hours)
+    start_day = (datetime.strptime(day,'%Y-%m-%d')+timedelta(days=offset)).strftime('%Y-%m-%d')
+    # The offset changes only ExHT's start date. Midnight rollover is independent of Create Time.
+    return time_range(start_day,{},hours)
 
 
 def exht_params(bounds):
