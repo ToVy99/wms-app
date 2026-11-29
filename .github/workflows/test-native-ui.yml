@@ -1,4 +1,4 @@
-name: IntraCity 3.4 Native UI Tests (No Build)
+name: IntraCity 3.5 Native UI Tests (No Build)
 on:
   push:
     branches:

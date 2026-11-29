@@ -14,7 +14,7 @@ def save_extension_zip(destination):
     try:
         with zipfile.ZipFile(temp,'w',zipfile.ZIP_DEFLATED) as archive:
             for name,source in ASSETS.items():archive.write(base/source,'IntraCity_Chrome_Extension/'+name)
-            archive.writestr('HUONG_DAN.txt','INTRACITY 3.4\n1. Trong app: Đăng nhập WMS > Dùng Chrome đang mở qua tiện ích.\n2. Giải nén ZIP. Mở chrome://extensions, bật Chế độ dành cho nhà phát triển.\n3. Chọn Tải tiện ích đã giải nén, chọn thư mục IntraCity_Chrome_Extension có manifest.json.\n4. Mở tiện ích, chọn tab WMS đã đăng nhập đúng kho và bấm Kết nối.\nNếu đã cài: cập nhật đúng thư mục tiện ích, rồi bấm Tải lại trong chrome://extensions.\n')
+            archive.writestr('HUONG_DAN.txt','INTRACITY 3.5\n1. Trong app: Đăng nhập WMS > Dùng Chrome đang mở qua tiện ích.\n2. Giải nén ZIP. Mở chrome://extensions, bật Chế độ dành cho nhà phát triển.\n3. Chọn Tải tiện ích đã giải nén, chọn thư mục IntraCity_Chrome_Extension có manifest.json.\n4. Mở tiện ích, chọn tab WMS đã đăng nhập đúng kho và bấm Kết nối.\nNếu đã cài: cập nhật đúng thư mục tiện ích, rồi bấm Tải lại trong chrome://extensions.\n')
         os.replace(temp,destination)
     finally:
         if os.path.exists(temp):os.unlink(temp)
@@ -146,7 +146,7 @@ class ExtensionWorker(QThread):
 class ExtensionSetupDialog(QDialog):
     def __init__(self,window,bridge,folder):
         super().__init__(window);self.bridge=bridge
-        self.setWindowTitle('Dùng Chrome đang mở · IntraCity 3.4');self.resize(580,340)
+        self.setWindowTitle('Dùng Chrome đang mở · IntraCity 3.5');self.resize(580,340)
         layout=QVBoxLayout(self)
         label=QLabel('Thiết lập lần đầu:\n1. Mở chrome://extensions → bật Chế độ dành cho nhà phát triển.\n2. Chọn Tải tiện ích đã giải nén → chọn thư mục bên dưới.\n3. Mở tiện ích IntraCity, chọn đúng tab WMS / kho rồi bấm Kết nối.\n\nApp đã chứa sẵn tiện ích. Có thể lưu ZIP để mang sang máy khác.\nSau khi cập nhật app: bấm Tải lại tiện ích trong chrome://extensions.');label.setWordWrap(True);layout.addWidget(label)
         location=QLabel(str(folder));location.setWordWrap(True);location.setTextInteractionFlags(__import__('PySide6.QtCore',fromlist=['Qt']).Qt.TextSelectableByMouse);layout.addWidget(location)
@@ -162,7 +162,7 @@ class ExtensionSetupDialog(QDialog):
     def update_state(self,connected,text):
         self.state_label.setText(('Đã kết nối · ' if connected else '')+text)
     def save_zip(self):
-        path,_=QFileDialog.getSaveFileName(self,'Lưu tiện ích Chrome','IntraCity_3.4_Chrome_Extension.zip','ZIP (*.zip)')
+        path,_=QFileDialog.getSaveFileName(self,'Lưu tiện ích Chrome','IntraCity_3.5_Chrome_Extension.zip','ZIP (*.zip)')
         if not path:return
         if not path.lower().endswith('.zip'):path+='.zip'
         try:

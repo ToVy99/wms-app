@@ -1,4 +1,4 @@
-name: Build IntraCity 3.4 SKU and Saved WMS Login
+name: Build IntraCity 3.5 SKU and Saved WMS Login
 on:
   push:
     branches:
@@ -22,11 +22,11 @@ jobs:
       - name: Create full source ZIP and verify both packages
         shell: pwsh
         run: |
-          git archive --format=zip --output=dist/IntraCity_3.4_Source.zip HEAD
+          git archive --format=zip --output=dist/IntraCity_3.5_Source.zip HEAD
           if ($LASTEXITCODE -ne 0) { throw 'Cannot create source ZIP' }
           @'
           import zipfile, pathlib
-          src=pathlib.Path('dist/IntraCity_3.4_Source.zip')
+          src=pathlib.Path('dist/IntraCity_3.5_Source.zip')
           required={'launcher.py','intra_2_3_COT_Dashboard_loginfix.py','chrome_cot.py',
                     'sku_task_finder.py','sku_search_engine.py','extension_bridge.py',
                     'native_link.py','build_windows.ps1','requirements-build.txt',
@@ -38,7 +38,7 @@ jobs:
               missing=required-set(z.namelist())
               assert not missing, 'Missing files: '+repr(missing)
               assert 'productivity_tab.py' not in z.namelist()
-          exe=pathlib.Path('dist/IntraCity 3.4.exe')
+          exe=pathlib.Path('dist/IntraCity 3.5.exe')
           assert exe.is_file() and exe.stat().st_size > 1_000_000, 'Missing Windows EXE'
           print('Verified source ZIP',src.stat().st_size,'bytes and EXE',exe.stat().st_size,'bytes')
           '@ | python -
@@ -46,22 +46,22 @@ jobs:
       - name: Upload Windows EXE
         uses: actions/upload-artifact@v4
         with:
-          name: IntraCity_3.4_SKU_Windows_EXE
-          path: dist/IntraCity 3.4.exe
+          name: IntraCity_3.5_SKU_Windows_EXE
+          path: dist/IntraCity 3.5.exe
           if-no-files-found: error
           retention-days: 14
       - name: Upload full source archive
         uses: actions/upload-artifact@v4
         with:
-          name: IntraCity_3.4_SKU_Full_Source
-          path: dist/IntraCity_3.4_Source.zip
+          name: IntraCity_3.5_SKU_Full_Source
+          path: dist/IntraCity_3.5_Source.zip
           if-no-files-found: error
           retention-days: 14
       - name: Upload launch verification results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: IntraCity_3.4_SKU_Verification
+          name: IntraCity_3.5_SKU_Verification
           path: |
             smoke-test-result.json
             smoke-gui.png

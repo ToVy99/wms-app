@@ -1,4 +1,4 @@
-INTRACITY 3.4 — COT / EXCEL-OUTBOUND
+INTRACITY 3.5 — COT / EXCEL-OUTBOUND
 - Đã gỡ chức năng Check Prod/năng suất.
 - Chỉ còn hai tab COT và Excel / Outbound; không hiện bảng Có gì mới khi mở app.
 - Đăng nhập WMS > Mở Chrome riêng: Chrome dùng hồ sơ lưu ở %LOCALAPPDATA%\IntraCity\ChromeProfile.
@@ -14,10 +14,10 @@ BỔ SUNG 17/10 — INTRACITY 3.4
 - Trong app chọn Đăng nhập WMS > Dùng Chrome đang mở qua tiện ích > Lưu tiện ích (.zip). Không cần tải ZIP riêng.
 - Nếu đã cài tiện ích từ bản trước: mở cửa sổ kết nối trong app để cập nhật thư mục, sau đó vào chrome://extensions và bấm Tải lại tiện ích. Nếu cài từ thư mục tự giải nén, lưu ZIP mới và cập nhật đúng thư mục đó.
 
-INTRACITY 3.4 — HAI CÁCH KẾT NỐI WMS
+INTRACITY 3.5 — HAI CÁCH KẾT NỐI WMS
 
 1. MỞ CHROME RIÊNG (CÁCH CŨ)
-- Chạy IntraCity 3.4.exe.
+- Chạy IntraCity 3.5.exe.
 - Bấm Đăng nhập WMS > Mở Chrome riêng / Đăng nhập WMS.
 - Đăng nhập, chọn đúng kho rồi bấm Tải dữ liệu.
 - Không cần cài tiện ích.

@@ -1,4 +1,4 @@
-"""Static checks for the two-tab IntraCity 3.4 layout."""
+"""Static checks for the two-tab IntraCity 3.5 layout."""
 from pathlib import Path
 import unittest
 ROOT=Path(__file__).resolve().parent
@@ -20,5 +20,5 @@ class LeanUIStaticTests(unittest.TestCase):
         self.assertNotIn("data_wms__warehouse_operation_whs__outbound_productivity_info_ri",chrome)
         self.assertFalse((ROOT/'productivity_tab.py').exists())
         self.assertFalse((ROOT/'prod_native_core.py').exists())
-        self.assertIn("VERSION='3.4'",(ROOT/'release_notes.py').read_text(encoding='utf-8'))
+        self.assertIn("VERSION='3.5'",(ROOT/'release_notes.py').read_text(encoding='utf-8'))
 if __name__=='__main__':unittest.main()

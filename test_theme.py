@@ -47,14 +47,14 @@ class ThemeTests(unittest.TestCase):
         self.window.set_banner_status(False,True,'Đã tải')
         self.assertIn('#dcfce7',self.window.statusBanner.styleSheet())
         self.choose('dark');self.assertIn('#2e3c38',self.window.statusBanner.styleSheet())
-        self.assertEqual(self.window.windowTitle(),'IntraCity 3.4')
+        self.assertEqual(self.window.windowTitle(),'IntraCity 3.5')
         self.assertEqual(self.calls,[])
 
     def test_update_notice_once_per_version_while_app_remains_open(self):
         with patch.object(intra.QMessageBox,'question',return_value=intra.QMessageBox.No) as question:
-            self.window.prompt_update({'version':'3.4','download_url':'https://example.com/app.exe'})
-            self.window.prompt_update({'version':'3.4'})
-            self.window.prompt_update({'version':'3.5'})
+            self.window.prompt_update({'version':'3.6','download_url':'https://example.com/app.exe'})
+            self.window.prompt_update({'version':'3.6'})
+            self.window.prompt_update({'version':'3.7'})
             self.assertEqual(question.call_count,2)
         self.assertTrue(self.window.update_timer.isActive())
         self.assertEqual(self.window.update_timer.interval(),600000)

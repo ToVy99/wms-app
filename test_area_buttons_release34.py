@@ -1,4 +1,4 @@
-"""Regression guard for IntraCity 3.4 Area button-only presentation and approved release notes."""
+"""Regression guard for IntraCity 3.5 Area button-only presentation and approved release notes."""
 import ast
 import re
 import unittest
@@ -24,8 +24,8 @@ class AreaReleaseUIRegression(unittest.TestCase):
 
     def test_version_34_without_release_dialog(self):
         notes=(ROOT/'release_notes.py').read_text(encoding='utf-8')
-        self.assertIn("VERSION='3.4'", notes)
-        self.assertIn("TITLE='IntraCity 3.4'", notes)
+        self.assertIn("VERSION='3.5'", notes)
+        self.assertIn("TITLE='IntraCity 3.5'", notes)
         self.assertNotIn('show_changes',notes)
         self.assertNotIn('QDialog',notes)
         self.assertNotIn('Có gì mới',notes)

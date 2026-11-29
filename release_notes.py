@@ -1,4 +1,4 @@
 """Application version and title (no release dialog)."""
-VERSION='3.4'
-RELEASE_ID='3.4-exht-export-check-20261128'
-TITLE='IntraCity 3.4'
+VERSION='3.5'
+RELEASE_ID='3.5-exht-date-20261129'
+TITLE='IntraCity 3.5'

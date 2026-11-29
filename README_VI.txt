@@ -1,4 +1,4 @@
-INTRACITY 3.4 — COT / EXCEL-OUTBOUND
+INTRACITY 3.5 — COT / EXCEL-OUTBOUND
 - Đã gỡ chức năng Check Prod/năng suất.
 - Chỉ còn hai tab COT và Excel / Outbound; không hiện bảng Có gì mới khi mở app.
 - Đăng nhập WMS > Mở Chrome riêng: Chrome dùng hồ sơ lưu ở %LOCALAPPDATA%\IntraCity\ChromeProfile.
@@ -14,10 +14,10 @@ BỔ SUNG 17/10 — INTRACITY 3.4
 - Trong app chọn Đăng nhập WMS > Dùng Chrome đang mở qua tiện ích > Lưu tiện ích (.zip). Không cần tải ZIP riêng.
 - Nếu đã cài tiện ích từ bản trước: mở cửa sổ kết nối trong app để cập nhật thư mục, sau đó vào chrome://extensions và bấm Tải lại tiện ích. Nếu cài từ thư mục tự giải nén, lưu ZIP mới và cập nhật đúng thư mục đó.
 
-INTRACITY 3.4 — HAI CÁCH KẾT NỐI WMS
+INTRACITY 3.5 — HAI CÁCH KẾT NỐI WMS
 
 1. MỞ CHROME RIÊNG (CÁCH CŨ)
-- Chạy IntraCity 3.4.exe.
+- Chạy IntraCity 3.5.exe.
 - Bấm Đăng nhập WMS > Mở Chrome riêng / Đăng nhập WMS.
 - Đăng nhập, chọn đúng kho rồi bấm Tải dữ liệu.
 - Không cần cài tiện ích.
@@ -83,7 +83,7 @@ Các thay đổi:
 3. Mở PowerShell trong thư mục này, chạy:
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\build_windows.ps1"
 4. Sau khi build và kiểm tra hoàn tất, file chạy nằm tại:
-   dist\IntraCity 3.4.2.exe
+   dist\IntraCity 3.5.exe
 
 Không chỉ đóng gói một file .py; giữ đầy đủ các file của bộ nguồn này.
 Script dùng py -3.12, tạo .venv-build, cài các thư viện cần thiết,
@@ -155,8 +155,8 @@ CẬP NHẬT 3.3.1:
 - Vòng xoay xanh và giai đoạn tải cạnh nút Tải dữ liệu; không thêm API.
 - Nút tải nền cam vàng, có hover và khóa khi đang xử lý.
 
-CẬP NHẬT 3.4:
+CẬP NHẬT 3.5:
 - Cửa sổ mở vừa vùng màn hình, có thể phóng to. Màn nhỏ có thanh cuộn dự phòng.
 - Bỏ tab Tìm SKU; các cột SKU Name và tìm kiếm trong bảng đơn giữ nguyên.
 
-Cập nhật 3.4 ExHT: Mỗi COT có giờ ExHT riêng và ô Áp dụng (mặc định tắt). Bật để lọc cùng Create Time; tắt để tải như trước. Ngày bắt đầu ExHT có thể chọn -1/0/+1/+2 so với ngày chọn COT; giờ kết thúc qua 00:00 tự sang ngày kế tiếp. Intra City COT 1/2 mặc định +1, COT 3/4 mặc định 0; AhaMove/SDD giữ 0; SPX CK giữ tùy chọn Như cũ cho cấu hình hiện có. Thời gian tự ẩn Chrome cố định 10 giây.
+Cập nhật 3.5 ExHT: Mỗi COT có giờ ExHT riêng và ô Áp dụng (mặc định tắt). Bật để lọc cùng Create Time; tắt để tải như trước. Ngày bắt đầu ExHT có thể chọn -1/0/+1/+2 so với ngày chọn COT; giờ kết thúc qua 00:00 tự sang ngày kế tiếp. Intra City COT 1/2 mặc định +1, COT 3/4 mặc định 0; AhaMove/SDD giữ 0; SPX CK giữ tùy chọn Như cũ cho cấu hình hiện có. Thời gian tự ẩn Chrome cố định 10 giây.
