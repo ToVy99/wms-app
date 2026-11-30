@@ -120,7 +120,20 @@ def main():
                     assert set(parallel_result['data']['tasks']['T']['sns'])=={'S1','S2'}
                     assert parallel_result['requests']==3
                     browser.close()
-                window.set_banner_status(False,custom_msg='Chrome transport + native COT verified')
+                # Screenshot contains synthetic orders only, through the actual native renderer.
+                # This fixture runs solely with --smoke-test, never on ordinary startup.
+                tab=window.cotTab
+                tab.orders=[dict(order_number=f'OBVN-DEMO-{i+1:05}',order_status=3 if i<12 else (14 if i<55 else 0),
+                    sns={f'SN-DEMO-{i+1:04}'},picking={f'PK-DEMO-{i//2:04}'},bsks={f'BSK{i//2+100:05}'},
+                    area=('G3','FA','FB','FC')[i%4],wave_type=('Mix SKU Single QTY','Mix SKU Any QTY')[i%2],
+                    sku_names={'Sản phẩm minh họa'},ctime_text='2026-11-30 04:15:00',cutoff_text='2026-11-30 20:01:00')
+                    for i in range(60)]
+                tab.render_all();tab.select_status(3)
+                window.headerSearch.setText('OBVN-DEMO'); assert tab.search.text()=='OBVN-DEMO'
+                window.headerSearch.clear();assert tab.table.rowCount()==12
+                window.set_banner_status(False,custom_msg='Dữ liệu minh họa · TEST')
+                tab.message.setText('Dữ liệu minh họa để kiểm tra giao diện · Không gọi WMS')
+                app.processEvents()
                 finish({'passed':True,'tabs':2,'logic_version':'1.4','native_ui':True,'startup_wms_requests':0,
                         'legacy_api_removed':True,'chrome_same_origin_fetch':'passed',
                         'chrome_session_cookie':'passed','sku_tab_removed':True,'release_dialog_removed':True,'real_wms_requests':0})

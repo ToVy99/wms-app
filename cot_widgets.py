@@ -52,7 +52,7 @@ class DragHandle(QLabel):
         super().__init__('━━━━  Kéo lên / xuống để mở rộng bảng đơn  ━━━━',parent)
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.setCursor(Qt.CursorShape.SizeVerCursor)
-        self.setFixedHeight(22)
+        self.setFixedHeight(18)
         self.setStyleSheet('background:#313244; color:#a6adc8; border-radius:5px; font-size:11px;')
         self.anchor=None
     def mousePressEvent(self,event):
@@ -70,7 +70,7 @@ class SlidingOrders(QWidget):
     positionChanged=Signal(int)
     def __init__(self,config,save_config,parent=None):
         super().__init__(parent)
-        self.config=config;self.save_config=save_config;self.upper_height=204
+        self.config=config;self.save_config=save_config;self.upper_height=246
         saved=config.get('cot_panel_reveal',self.upper_height)
         self.reveal=max(0,min(self.upper_height,saved)) if isinstance(saved,int) else self.upper_height
         self.expanded_reveal=self.reveal or self.upper_height

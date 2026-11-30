@@ -35,6 +35,7 @@ from matplotlib.figure import Figure
 
 # ================= CẤU HÌNH PHIÊN BẢN & AUTO-UPDATE =================
 from release_notes import VERSION, TITLE
+from dashboard_visuals import symbol_pixmap, nav_icon, SidebarArt
 CURRENT_VERSION = VERSION
 def _config_file_path():
     if not getattr(sys, "frozen", False):
@@ -752,11 +753,15 @@ class WMSDashboard(QWidget):
         self.setWindowTitle(TITLE)
         self.setStyleSheet(MODERN_STYLE + """
 QFrame#testSidebar {background:#11111b; border-right:1px solid #45475a;}
-QPushButton[sidebarNav=true] {background:transparent; border:1px solid transparent; text-align:left; padding:10px 12px; font-size:13px; border-radius:8px;}
+QPushButton[sidebarNav=true] {background:transparent; border:1px solid transparent; text-align:left; padding:10px 12px; font-size:14px; border-radius:12px;}
 QPushButton[sidebarNav=true]:hover {background:#313244; border-color:#45475a;}
-QPushButton[sidebarNav=true]:checked {background:#2563eb; border:1px solid #89b4fa; color:white;}
-QTableView {alternate-background-color:#232436;}
-QHeaderView::section {padding:8px; background:#313244;}
+QPushButton[sidebarNav=true]:checked {background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #2054dc,stop:1 #0075bd); border:1px solid #55b3ff; color:#ffffff;}
+QTableView {alternate-background-color:#232436; gridline-color:#393c52; border:1px solid #45475a; border-radius:8px;}
+QHeaderView::section {padding:8px; background:#313244; border:0; border-bottom:1px solid #535974;}
+QScrollBar:vertical {background:#181825; width:10px; border:0;}
+QScrollBar:horizontal {background:#181825; height:10px; border:0;}
+QScrollBar::handle {background:#585b70; border-radius:5px; min-width:25px; min-height:25px;}
+QScrollBar::add-line,QScrollBar::sub-line {width:0px; height:0px;}
 """)
 
         self.table_model = PandasModel()
@@ -891,11 +896,13 @@ del /F /Q "{backup_exe}" >nul 2>&1
 
     def build_ui(self):
         outer=QHBoxLayout(self);outer.setContentsMargins(0,0,0,0);outer.setSpacing(0)
-        self.sidebar=QFrame(); self.sidebar.setObjectName("testSidebar"); self.sidebar.setFixedWidth(184)
-        sidebar=QVBoxLayout(self.sidebar); sidebar.setContentsMargins(10,18,10,12); sidebar.setSpacing(8)
-        brand=QLabel("IntraCity"); brand.setStyleSheet("font-size:22px; font-weight:800; color:#89b4fa; background:transparent;"); sidebar.addWidget(brand)
-        tag=QLabel("3.6 TEST"); tag.setStyleSheet("font-size:13px; font-weight:700; color:#89b4fa; background:transparent;"); sidebar.addWidget(tag)
-        sidebar.addSpacing(12); outer.addWidget(self.sidebar)
+        self.sidebar=QFrame(); self.sidebar.setObjectName("testSidebar"); self.sidebar.setFixedWidth(206)
+        sidebar=QVBoxLayout(self.sidebar); sidebar.setContentsMargins(13,19,13,14); sidebar.setSpacing(9)
+        brand_row=QHBoxLayout(); logo=QLabel(); logo.setPixmap(symbol_pixmap('cube','#32d9ff',34)); logo.setStyleSheet('background:transparent;')
+        brand_row.addWidget(logo); brand_text=QVBoxLayout(); brand_text.setSpacing(0)
+        brand=QLabel("IntraCity"); brand.setStyleSheet("font-size:20px; font-weight:800; color:#cdd6f4; background:transparent;"); brand_text.addWidget(brand)
+        tag=QLabel("3.6 TEST"); tag.setStyleSheet("font-size:12px; font-weight:700; color:#89b4fa; background:transparent;"); brand_text.addWidget(tag); brand_row.addLayout(brand_text,1); sidebar.addLayout(brand_row)
+        sidebar.addSpacing(22); outer.addWidget(self.sidebar)
         self.workspace_scroll=QScrollArea();self.workspace_scroll.setWidgetResizable(True)
         self.workspace_scroll.setFrameShape(QFrame.NoFrame)
         content=QWidget();self.workspace_scroll.setWidget(content);outer.addWidget(self.workspace_scroll,1)
@@ -905,7 +912,15 @@ del /F /Q "{backup_exe}" >nul 2>&1
         content.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Ignored)
         root.setSpacing(8)
         root.setContentsMargins(12, 12, 12, 12)
-        self.pageTitle=QLabel("Quản lý đơn hàng · COT"); self.pageTitle.setStyleSheet("font-size:20px; font-weight:800; background:transparent;"); root.addWidget(self.pageTitle)
+        heading=QHBoxLayout(); heading.setSpacing(16)
+        title_box=QVBoxLayout(); title_box.setSpacing(2)
+        self.pageTitle=QLabel("Quản lý đơn hàng · COT"); self.pageTitle.setStyleSheet("font-size:23px; font-weight:800; background:transparent;"); title_box.addWidget(self.pageTitle)
+        sub=QLabel('Dashboard vận hành kho · IntraCity'); sub.setStyleSheet('font-size:12px; color:#a6adc8; background:transparent;'); title_box.addWidget(sub)
+        heading.addLayout(title_box,1)
+        self.headerSearch=QLineEdit(); self.headerSearch.setPlaceholderText('Tìm đơn · OBVN, SN, Picking ID, mã rổ…'); self.headerSearch.setClearButtonEnabled(True)
+        self.headerSearch.addAction(nav_icon('search'),QLineEdit.ActionPosition.LeadingPosition); self.headerSearch.setMinimumHeight(37); self.headerSearch.setMaximumWidth(500)
+        self.headerSearch.setStyleSheet('QLineEdit {background:#181825; border:1px solid #535974; border-radius:18px; padding:8px 14px; font-size:13px;}')
+        heading.addWidget(self.headerSearch,1); root.addLayout(heading)
 
         # ===== Thanh WMS dùng chung =====
         global_top = QHBoxLayout()
@@ -943,12 +958,12 @@ del /F /Q "{backup_exe}" >nul 2>&1
         self.btnChromeVisibility.clicked.connect(self.toggle_chrome_visibility)
         left_header.addWidget(self.btnChromeVisibility)
         self.lblChromeCountdown=QLabel('')
-        self.lblChromeCountdown.setFixedWidth(82)
+        self.lblChromeCountdown.setFixedWidth(72)
         self.lblChromeCountdown.setToolTip('Chờ chọn kho sau khi đăng nhập, mặc định 10 giây.')
         left_header.addWidget(self.lblChromeCountdown)
         self.lblWMSState.setWordWrap(False)
         self.lblWMSState.setStyleSheet("font-size:11px;")
-        self.lblWMSState.setMaximumWidth(110)
+        self.lblWMSState.setMinimumWidth(95)
         left_header.addWidget(self.lblWMSState)
         root.addLayout(global_top)
 
@@ -995,19 +1010,22 @@ del /F /Q "{backup_exe}" >nul 2>&1
         # Keep the existing tab model and signals, with vertical navigation controls.
         sidebar.addWidget(self.topTabs); self.topTabs.hide()
         self.navButtons=[]
-        for index,label in enumerate(('⚡  COT','▤  Excel / Outbound')):
-            button=QPushButton(label); button.setProperty('sidebarNav',True); button.setCheckable(True); button.setAutoExclusive(True)
-            button.setMinimumHeight(43); button.clicked.connect(lambda _,i=index:self.topTabs.setCurrentIndex(i))
+        for index,(label,kind) in enumerate((('COT','bolt'),('Excel / Outbound','excel'))):
+            button=QPushButton(nav_icon(kind),label); button.setProperty('sidebarNav',True); button.setCheckable(True); button.setAutoExclusive(True)
+            button.setMinimumHeight(48); button.clicked.connect(lambda _,i=index:self.topTabs.setCurrentIndex(i))
             sidebar.addWidget(button); self.navButtons.append(button)
         def sync_sidebar(index):
             for i,button in enumerate(self.navButtons):button.setChecked(i==index)
             self.pageTitle.setText('Quản lý đơn hàng · '+('COT' if index==0 else 'Excel / Outbound'))
+            self.headerSearch.setVisible(index==0)
         self.topTabs.currentChanged.connect(sync_sidebar); sync_sidebar(0)
         sidebar.addSpacing(12)
-        self.sidebarStats=QPushButton('▥  Thống kê'); self.sidebarStats.setProperty('sidebarNav',True)
-        self.sidebarSettings=QPushButton('⚙  Khung giờ COT'); self.sidebarSettings.setProperty('sidebarNav',True)
+        self.sidebarStats=QPushButton(nav_icon('chart'),'Thống kê'); self.sidebarStats.setProperty('sidebarNav',True)
+        self.sidebarSettings=QPushButton(nav_icon('gear'),'Khung giờ COT'); self.sidebarSettings.setProperty('sidebarNav',True)
+        self.sidebarStats.setMinimumHeight(44); self.sidebarSettings.setMinimumHeight(44)
         sidebar.addWidget(self.sidebarStats); sidebar.addWidget(self.sidebarSettings)
         sidebar.addStretch(1)
+        sidebar.addWidget(SidebarArt())
         caption=QLabel('BẢN THỬ NGHIỆM\nTách riêng với bản 3.5'); caption.setWordWrap(True); caption.setStyleSheet('color:#a6adc8; font-size:11px; background:transparent;'); sidebar.addWidget(caption)
 
         # ==============================================================
@@ -1018,6 +1036,8 @@ del /F /Q "{backup_exe}" >nul 2>&1
         self.cotTab.bridge.chromeVisibilityChanged.connect(self._chrome_visibility_changed)
         self.cotTab.bridge.chromeCountdownChanged.connect(self._chrome_countdown_changed)
         self.mainTabs.addTab(self.cotTab, "⚡ COT")
+        self.headerSearch.textChanged.connect(self.cotTab.search.setText)
+        self.cotTab.search.textChanged.connect(self.headerSearch.setText)
         self.sidebarStats.clicked.connect(lambda: (self.topTabs.setCurrentIndex(0),self.cotTab.sliding.toggle()))
         self.sidebarSettings.clicked.connect(lambda: (self.topTabs.setCurrentIndex(0),self.cotTab.open_settings()))
 
