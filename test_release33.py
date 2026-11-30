@@ -62,11 +62,11 @@ class Release33Tests(unittest.TestCase):
         finally:tab.close();tab.deleteLater()
     def test_overlay_keeps_upper_fixed_and_restores_position(self):
         saved=[];config={};panel=SlidingOrders(config,lambda c:saved.append(dict(c)) or True);panel.resize(1200,650);panel.show();self.app.processEvents()
-        original=panel.upper.geometry();oldheight=panel.lower.height();panel.handle.moved.emit(-100);self.app.processEvents()
-        self.assertEqual(panel.upper.geometry(),original);self.assertEqual(panel.lower.y(),104);self.assertGreater(panel.lower.height(),oldheight)
-        panel.handle.released.emit();self.assertEqual(saved[-1]['cot_panel_reveal'],104)
-        panel.toggle();self.assertEqual(panel.lower.y(),0);panel.toggle();self.assertEqual(panel.lower.y(),104)
-        restored=SlidingOrders(config,lambda c:True);self.assertEqual(restored.reveal,104)
+        original=panel.upper.geometry();oldheight=panel.lower.height();expected=panel.upper_height-100;panel.handle.moved.emit(-100);self.app.processEvents()
+        self.assertEqual(panel.upper.geometry(),original);self.assertEqual(panel.lower.y(),expected);self.assertGreater(panel.lower.height(),oldheight)
+        panel.handle.released.emit();self.assertEqual(saved[-1]['cot_panel_reveal'],expected)
+        panel.toggle();self.assertEqual(panel.lower.y(),0);panel.toggle();self.assertEqual(panel.lower.y(),expected)
+        restored=SlidingOrders(config,lambda c:True);self.assertEqual(restored.reveal,expected)
         panel.close();restored.close();panel.deleteLater();restored.deleteLater()
     def test_save_original_bytes_without_requests(self):
         tab=ChromeCotTab({},lambda c:True);self.assertFalse(tab.save_report.isEnabled())

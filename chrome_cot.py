@@ -686,7 +686,7 @@ class ChromeCotTab(QWidget):
         self.area_buttons_scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.area_buttons_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.area_buttons_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.area_buttons_scroll.setFixedHeight(40)
+        self.area_buttons_scroll.setFixedHeight(38)
         self.area_buttons_scroll.setWidget(self.area_buttons_host)
         self.area_buttons_host.setSizePolicy(QSizePolicy.Policy.MinimumExpanding,QSizePolicy.Policy.Fixed)
         lower.addWidget(self.area_buttons_scroll)
