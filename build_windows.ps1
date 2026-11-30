@@ -18,13 +18,13 @@ $buildPythonBase = (& $python -c "import sys; print(sys.base_prefix)").Trim()
 try {
     $env:PATH = @((Split-Path $python), $buildPythonBase, (Join-Path $buildPythonBase 'Scripts'),
                   (Join-Path $env:SystemRoot 'System32'), $env:SystemRoot) -join ';'
-    & $python -m PyInstaller --noconfirm --clean --onefile --windowed --name "IntraCity 3.5" --icon "app.ico" --add-data "app.ico;." --add-data "wms_bridge_manifest.json;." --add-data "wms_bridge_background.js;." --add-data "wms_bridge_content.js;." --add-data "wms_bridge_popup.html;." --add-data "wms_bridge_popup.js;." --add-data "wms_bridge_icon.png;." --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebChannel --collect-all playwright --hidden-import psutil --hidden-import python_calamine --hidden-import pandas.io.excel._calamine --hidden-import openpyxl --hidden-import xlrd launcher.py
+    & $python -m PyInstaller --noconfirm --clean --onefile --windowed --name "IntraCity 3.6 TEST" --icon "app.ico" --add-data "app.ico;." --add-data "wms_bridge_manifest.json;." --add-data "wms_bridge_background.js;." --add-data "wms_bridge_content.js;." --add-data "wms_bridge_popup.html;." --add-data "wms_bridge_popup.js;." --add-data "wms_bridge_icon.png;." --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebChannel --collect-all playwright --hidden-import psutil --hidden-import python_calamine --hidden-import pandas.io.excel._calamine --hidden-import openpyxl --hidden-import xlrd launcher.py
     if ($LASTEXITCODE -ne 0) { throw 'Build EXE that bai.' }
 } finally {
     $env:PATH = $buildPathBefore
 }
-if (-not (Test-Path 'dist\IntraCity 3.5.exe')) { throw 'Khong tim thay EXE dau ra.' }
-$process = Start-Process -WindowStyle Hidden -FilePath '.\dist\IntraCity 3.5.exe' -ArgumentList '--smoke-test' -PassThru
+if (-not (Test-Path 'dist\IntraCity 3.6 TEST.exe')) { throw 'Khong tim thay EXE dau ra.' }
+$process = Start-Process -WindowStyle Hidden -FilePath '.\dist\IntraCity 3.6 TEST.exe' -ArgumentList '--smoke-test' -PassThru
 if (-not $process.WaitForExit(120000)) {
     $process.Kill()
     throw 'EXE startup test timed out.'
@@ -33,12 +33,12 @@ if ($process.ExitCode -ne 0) { throw 'EXE startup test failed.' }
 if (-not (Test-Path 'smoke-test-result.json')) { throw 'EXE did not produce a startup test result.' }
 $result = Get-Content 'smoke-test-result.json' -Raw | ConvertFrom-Json
 if (-not $result.passed) { throw 'EXE GUI / Playwright driver verification failed.' }
-Write-Host 'Xong: dist\IntraCity 3.5.exe'
+Write-Host 'Xong: dist\IntraCity 3.6 TEST.exe'
 
 
 
 
 & $python -m playwright install chromium
 if ($LASTEXITCODE -ne 0) { throw 'Cannot install test browser.' }
-& $python test_extension_windows.py 'dist\IntraCity 3.5.exe'
+& $python test_extension_windows.py 'dist\IntraCity 3.6 TEST.exe'
 if ($LASTEXITCODE -ne 0) { throw 'Packaged extension bridge verification failed.' }

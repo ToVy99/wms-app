@@ -22,6 +22,18 @@ LIGHT_COLORS = {
     '#2e3c38':'#dcfce7', '#442a38':'#ffe4e6',
 }
 
+NAVY_COLORS = {
+    '#1e1e2e':'#0d1729', '#181825':'#101c31', '#11111b':'#091323',
+    '#313244':'#1b2a43', '#45475a':'#304361', '#585b70':'#415878',
+    '#202132':'#111f35', '#393c52':'#304361', '#292b3f':'#172741',
+    '#484b65':'#334b6e', '#363951':'#233b60', '#232436':'#142139',
+    '#151e34':'#101c31', '#202d42':'#142e51', '#3d597c':'#345b92',
+    '#535974':'#415878',
+}
+
+def navy_css(css):
+    return re.sub(r'#[0-9a-fA-F]{6}', lambda m:NAVY_COLORS.get(m[0].lower(),m[0]),css)
+
 def light_css(css):
     return re.sub(r'#[0-9a-fA-F]{6}', lambda m:LIGHT_COLORS.get(m[0].lower(),m[0]),css)
 
@@ -82,7 +94,7 @@ class ThemeController(QObject):
                 QPalette.ColorRole.HighlightedText:'#ffffff',
                 QPalette.ColorRole.ToolTipBase:'#ffffff' if light else '#313244',
                 QPalette.ColorRole.ToolTipText:'#24324b' if light else '#cdd6f4',
-            }.items():palette.setColor(role,QColor(color))
+            }.items():palette.setColor(role,QColor(color if light else NAVY_COLORS.get(color,color)))
             if self._palette_light!=light:
                 self.app.setPalette(palette)
                 self._palette_light=light
@@ -94,7 +106,7 @@ class ThemeController(QObject):
                     css=w.styleSheet();old=w.property('_themeLastCss')
                     if old is None or css!=old:w.setProperty('_themeDarkCss',css)
                     dark=w.property('_themeDarkCss') or ''
-                    new=light_css(dark) if light else dark
+                    new=light_css(dark) if light else navy_css(dark)
                     if css!=new:w.setStyleSheet(new)
                     w.setProperty('_themeLastCss',new)
             # Charts are painted by Matplotlib instead of Qt stylesheets.

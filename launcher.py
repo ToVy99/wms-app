@@ -55,6 +55,9 @@ def main():
                 assert window.mainTabs.count()==2
                 assert window.mainTabs.tabBar().isHidden()
                 assert window.topTabs.count()==2
+                assert window.sidebar.isVisible() and window.topTabs.isHidden()
+                assert window.windowTitle()=="IntraCity 3.6 TEST"
+                assert window.cotTab.table.horizontalHeader().visualIndex(10)==4
                 from extension_bridge import ASSETS
                 assert all(Path(__file__).resolve().with_name(name).is_file() for name in ASSETS.values())
                 import tempfile,zipfile
@@ -75,10 +78,10 @@ def main():
                 assert not hasattr(window,'check_prod_tab')
                 assert not hasattr(window,'sku_tab')
                 assert not hasattr(window,'_whats_new_dialog')
-                window.topTabs.setCurrentIndex(1)
-                assert window.mainTabs.currentIndex()==1
-                window.topTabs.setCurrentIndex(0)
-                assert window.mainTabs.currentIndex()==0
+                window.navButtons[1].click()
+                assert window.mainTabs.currentIndex()==1 and window.navButtons[1].isChecked()
+                window.navButtons[0].click()
+                assert window.mainTabs.currentIndex()==0 and window.navButtons[0].isChecked()
                 assert window.cotTab.bridge.worker is None
                 assert not hasattr(intra,'COTOrderListThread')
                 assert not hasattr(intra,'_wms_post')

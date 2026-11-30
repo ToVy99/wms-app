@@ -38,9 +38,9 @@ from release_notes import VERSION, TITLE
 CURRENT_VERSION = VERSION
 def _config_file_path():
     if not getattr(sys, "frozen", False):
-        return os.path.join(os.path.dirname(os.path.abspath(__file__)), "wms_config.json")
+        return os.path.join(os.path.dirname(os.path.abspath(__file__)), "wms_config_test36.json")
     base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-    return os.path.join(base, "IntraCity", "wms_config.json")
+    return os.path.join(base, "IntraCity_3.6_TEST", "wms_config.json")
 
 
 CONFIG_FILE = _config_file_path()
@@ -235,18 +235,8 @@ class AutoUpdaterThread(QThread):
     update_available = Signal(dict)
 
     def run(self):
-        try:
-            no_cache_url = f"{VERSION_URL}?t={int(time.time())}"
-            req = urllib.request.Request(no_cache_url, headers={'User-Agent': 'Mozilla/5.0', 'Cache-Control': 'no-cache'})
-            
-            with urllib.request.urlopen(req, timeout=5) as response:
-                data = json.loads(response.read().decode('utf-8'))
-                server_version = data.get("version", "1.0.0")
-                
-                if self._is_newer_version(server_version, CURRENT_VERSION):
-                    self.update_available.emit(data)
-        except Exception:
-            pass
+        # TEST never queries or installs official updates.
+        return
 
     def _is_newer_version(self, latest_str, current_str):
         def clean_and_parse(v_str):
@@ -757,15 +747,23 @@ class WMSDashboard(QWidget):
         self._pending_load = None
 
         self.config = load_config()
+        self.config.setdefault("appearance","dark")
 
         self.setWindowTitle(TITLE)
-        self.setStyleSheet(MODERN_STYLE)
+        self.setStyleSheet(MODERN_STYLE + """
+QFrame#testSidebar {background:#11111b; border-right:1px solid #45475a;}
+QPushButton[sidebarNav=true] {background:transparent; border:1px solid transparent; text-align:left; padding:10px 12px; font-size:13px; border-radius:8px;}
+QPushButton[sidebarNav=true]:hover {background:#313244; border-color:#45475a;}
+QPushButton[sidebarNav=true]:checked {background:#2563eb; border:1px solid #89b4fa; color:white;}
+QTableView {alternate-background-color:#232436;}
+QHeaderView::section {padding:8px; background:#313244;}
+""")
 
         self.table_model = PandasModel()
 
         self.build_ui()
-        fit_window(self)
-        QTimer.singleShot(0,lambda:fit_window(self))
+        fit_window(self,1440,850)
+        QTimer.singleShot(0,lambda:fit_window(self,1440,850))
         self.theme_controller=ThemeController(self,save_config)
         self.themeChoice.setCurrentIndex(self.themeChoice.findData(self.theme_controller.mode))
         self.themeChoice.currentIndexChanged.connect(lambda _:self.theme_controller.choose(self.themeChoice.currentData()))
@@ -892,16 +890,22 @@ del /F /Q "{backup_exe}" >nul 2>&1
             QMessageBox.warning(self, "Lỗi cập nhật", f"Không thể hoàn tất cập nhật: {str(e)}")
 
     def build_ui(self):
-        outer=QVBoxLayout(self);outer.setContentsMargins(0,0,0,0)
+        outer=QHBoxLayout(self);outer.setContentsMargins(0,0,0,0);outer.setSpacing(0)
+        self.sidebar=QFrame(); self.sidebar.setObjectName("testSidebar"); self.sidebar.setFixedWidth(184)
+        sidebar=QVBoxLayout(self.sidebar); sidebar.setContentsMargins(10,18,10,12); sidebar.setSpacing(8)
+        brand=QLabel("IntraCity"); brand.setStyleSheet("font-size:22px; font-weight:800; color:#89b4fa; background:transparent;"); sidebar.addWidget(brand)
+        tag=QLabel("3.6 TEST"); tag.setStyleSheet("font-size:13px; font-weight:700; color:#89b4fa; background:transparent;"); sidebar.addWidget(tag)
+        sidebar.addSpacing(12); outer.addWidget(self.sidebar)
         self.workspace_scroll=QScrollArea();self.workspace_scroll.setWidgetResizable(True)
         self.workspace_scroll.setFrameShape(QFrame.NoFrame)
-        content=QWidget();self.workspace_scroll.setWidget(content);outer.addWidget(self.workspace_scroll)
+        content=QWidget();self.workspace_scroll.setWidget(content);outer.addWidget(self.workspace_scroll,1)
         root = ViewportLayout(content)
         root.setSizeConstraint(QLayout.SetNoConstraint)
         content.setMinimumSize(900,560)
         content.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Ignored)
         root.setSpacing(8)
         root.setContentsMargins(12, 12, 12, 12)
+        self.pageTitle=QLabel("Quản lý đơn hàng · COT"); self.pageTitle.setStyleSheet("font-size:20px; font-weight:800; background:transparent;"); root.addWidget(self.pageTitle)
 
         # ===== Thanh WMS dùng chung =====
         global_top = QHBoxLayout()
@@ -988,13 +992,23 @@ del /F /Q "{backup_exe}" >nul 2>&1
         self.mainTabs.tabBar().hide()
         self.topTabs.currentChanged.connect(self._on_top_tab_changed)
         self.mainTabs.currentChanged.connect(self.topTabs.setCurrentIndex)
-        navigation=QHBoxLayout()
-        navigation.setContentsMargins(0,0,0,0)
-        navigation.setSpacing(0)
-        navigation.addWidget(self.topTabs)
-        navigation.addStretch(1)
-        root.insertLayout(1,navigation)
-
+        # Keep the existing tab model and signals, with vertical navigation controls.
+        sidebar.addWidget(self.topTabs); self.topTabs.hide()
+        self.navButtons=[]
+        for index,label in enumerate(('⚡  COT','▤  Excel / Outbound')):
+            button=QPushButton(label); button.setProperty('sidebarNav',True); button.setCheckable(True); button.setAutoExclusive(True)
+            button.setMinimumHeight(43); button.clicked.connect(lambda _,i=index:self.topTabs.setCurrentIndex(i))
+            sidebar.addWidget(button); self.navButtons.append(button)
+        def sync_sidebar(index):
+            for i,button in enumerate(self.navButtons):button.setChecked(i==index)
+            self.pageTitle.setText('Quản lý đơn hàng · '+('COT' if index==0 else 'Excel / Outbound'))
+        self.topTabs.currentChanged.connect(sync_sidebar); sync_sidebar(0)
+        sidebar.addSpacing(12)
+        self.sidebarStats=QPushButton('▥  Thống kê'); self.sidebarStats.setProperty('sidebarNav',True)
+        self.sidebarSettings=QPushButton('⚙  Khung giờ COT'); self.sidebarSettings.setProperty('sidebarNav',True)
+        sidebar.addWidget(self.sidebarStats); sidebar.addWidget(self.sidebarSettings)
+        sidebar.addStretch(1)
+        caption=QLabel('BẢN THỬ NGHIỆM\nTách riêng với bản 3.5'); caption.setWordWrap(True); caption.setStyleSheet('color:#a6adc8; font-size:11px; background:transparent;'); sidebar.addWidget(caption)
 
         # ==============================================================
         # TAB 1: COT DASHBOARD
@@ -1004,6 +1018,8 @@ del /F /Q "{backup_exe}" >nul 2>&1
         self.cotTab.bridge.chromeVisibilityChanged.connect(self._chrome_visibility_changed)
         self.cotTab.bridge.chromeCountdownChanged.connect(self._chrome_countdown_changed)
         self.mainTabs.addTab(self.cotTab, "⚡ COT")
+        self.sidebarStats.clicked.connect(lambda: (self.topTabs.setCurrentIndex(0),self.cotTab.sliding.toggle()))
+        self.sidebarSettings.clicked.connect(lambda: (self.topTabs.setCurrentIndex(0),self.cotTab.open_settings()))
 
         # ==============================================================
         # TAB 2: DASHBOARD EXCEL HIỆN CÓ

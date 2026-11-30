@@ -10,7 +10,7 @@ class ChromeProfileTests(unittest.TestCase):
     def test_profile_uses_local_app_data(self):
         with tempfile.TemporaryDirectory() as d:
             with patch.dict(os.environ,{'LOCALAPPDATA':d}):
-                self.assertEqual(chrome_profile_dir(),Path(d)/'IntraCity'/'ChromeProfile')
+                self.assertEqual(chrome_profile_dir(),Path(d)/'IntraCity_3.6_TEST'/'ChromeProfile')
     def test_wms_cot_and_sku_allowed_but_old_prod_disallowed(self):
         validate_request({'type':'WMS_POST','url':'https://wms.ssc.shopee.vn/api/v2/apps/process/outbound/salesorder/search_order','body':{}})
         with self.assertRaises(ValueError):

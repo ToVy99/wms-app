@@ -1,3 +1,8 @@
+INTRACITY 3.6 TEST — BAN THU NGHIEM DOC LAP
+Giao dien navy, menu trai, them cot Wave Type. Khong ghi de ban 3.5.
+Thu muc du lieu rieng: %LOCALAPPDATA%\IntraCity_3.6_TEST. Dang nhap Chrome rieng lan dau. Neu dung Extension, cai tien ich TEST rieng, KHONG thay thu muc extension 3.5. Khong co tu cap nhat ban chinh.
+Build: powershell -ExecutionPolicy Bypass -File build_windows.ps1; dist\IntraCity 3.6 TEST.exe.
+
 INTRACITY 3.5 — COT / EXCEL-OUTBOUND
 - Đã gỡ chức năng Check Prod/năng suất.
 - Chỉ còn hai tab COT và Excel / Outbound; không hiện bảng Có gì mới khi mở app.

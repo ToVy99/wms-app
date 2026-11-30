@@ -1,12 +1,12 @@
 """Native Messaging relay. No WMS credentials or HTTP requests enter this module."""
 import json, os, socket, struct, sys, threading
 from pathlib import Path
-HOST_NAME='vn.intracity.wms_bridge'
-EXTENSION_ID='fkfapobeolpmccgpboplmlfoffddoipd'
+HOST_NAME='vn.intracity.wms_bridge_test36'
+EXTENSION_ID='gbmmphpjbodciifkpbegidpcohemfggf'
 MAX_FRAME=1024*1024
 
 def state_dir():
-    return Path(os.environ.get('LOCALAPPDATA') or Path.home())/'IntraCity'/'ChromeBridge'
+    return Path(os.environ.get('LOCALAPPDATA') or Path.home())/'IntraCity_3.6_TEST'/'ChromeBridge'
 
 def encode_frame(value):
     data=json.dumps(value,ensure_ascii=False,separators=(',',':')).encode('utf-8')

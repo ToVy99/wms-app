@@ -47,7 +47,7 @@ class ThemeTests(unittest.TestCase):
         self.window.set_banner_status(False,True,'Đã tải')
         self.assertIn('#dcfce7',self.window.statusBanner.styleSheet())
         self.choose('dark');self.assertIn('#2e3c38',self.window.statusBanner.styleSheet())
-        self.assertEqual(self.window.windowTitle(),'IntraCity 3.5')
+        self.assertEqual(self.window.windowTitle(),'IntraCity 3.6 TEST')
         self.assertEqual(self.calls,[])
 
     def test_update_notice_once_per_version_while_app_remains_open(self):
@@ -93,7 +93,7 @@ class ThemeTests(unittest.TestCase):
                     self.assertTrue(combo.view().isVisible())
                 self.assertEqual(combo.model().rowCount(),3)
                 self.assertEqual(len(combo.get_checked_items()),1)
-                self.assertIn('background:#ffffff' if mode=='light' else 'background:#181825',combo.view().styleSheet())
+                self.assertIn('background:#ffffff' if mode=='light' else 'background:#101c31',combo.view().styleSheet())
                 combo.hidePopup()
         self.assertEqual(self.calls,[])
 

@@ -29,7 +29,7 @@ ORIGIN = 'https://wms.ssc.shopee.vn'
 def chrome_profile_dir():
     """Persistent per-Windows-user Chrome profile, never part of EXE/source."""
     base = os.environ.get('LOCALAPPDATA')
-    return (Path(base) if base else Path.home() / 'AppData' / 'Local') / 'IntraCity' / 'ChromeProfile'
+    return (Path(base) if base else Path.home() / 'AppData' / 'Local') / 'IntraCity_3.6_TEST' / 'ChromeProfile'
 
 API_PATHS = {
     '/api/v2/apps/process/outbound/salesorder/search_order',
@@ -690,10 +690,13 @@ class ChromeCotTab(QWidget):
             self.actions_menu.addAction(label,fn)
         self.actions_button.setMenu(self.actions_menu); filters.addWidget(self.actions_button)
         self.visible_label=QLabel(); filters.addWidget(self.visible_label)
-        self.table=CopyTable(0,10); self.table.setHorizontalHeaderLabels(['Chọn','OBVN','Order SN','Trạng thái','Mã rổ / BSK','Area','SKU Name','Create Time','Cut off Time','Picking ID'])
+        self.table=CopyTable(0,11); self.table.setHorizontalHeaderLabels(['Chọn','OBVN','Order SN','Trạng thái','Mã rổ / BSK','Area','SKU Name','Create Time','Cut off Time','Picking ID','Wave Type'])
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers); self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
         self.table.horizontalHeader().moveSection(9,5)  # Picking ID beside BSK; logical indexes unchanged.
+        self.table.horizontalHeader().moveSection(10,4) # Wave Type after status, before BSK.
+        self.table.setColumnWidth(10,145); self.table.setAlternatingRowColors(True)
+        self.table.verticalHeader().setDefaultSectionSize(31)
         self.table.horizontalHeader().setStretchLastSection(True); self.table.setColumnWidth(0,45)
         for col,width in [(1,180),(2,190),(3,120),(4,170),(5,80),(6,240),(7,160)]: self.table.setColumnWidth(col,width)
         self.table.itemChanged.connect(self.check_changed); lower.addWidget(self.table,1)
@@ -1033,6 +1036,9 @@ class ChromeCotTab(QWidget):
             cb.setData(Qt.ItemDataRole.UserRole,o.get('_row_key',o['order_number'])); cb.setCheckState(Qt.CheckState.Checked if o.get('_row_key',o['order_number']) in self.selected else Qt.CheckState.Unchecked); self.table.setItem(i,0,cb)
             for j,value in enumerate([o['order_number'],', '.join(sorted(o['sns'])),status_name(o['order_status']),', '.join(self.basket_codes(o)) if str(o['order_status'])=='3' else '',o['area'],'; '.join(sorted(o.get('sku_names',()))),o['ctime_text'],o['cutoff_text'],', '.join(sorted(o.get('picking',())))],1):
                 item=QTableWidgetItem(str(value)); item.setToolTip(str(value)); self.table.setItem(i,j,item)
+            # Display existing report values only; grouped baskets may contain multiple wave types.
+            wave=', '.join(dict.fromkeys(str(source.get('wave_type') or '-') for source in o.get('_source_orders',[o])))
+            item=QTableWidgetItem(wave); item.setToolTip(wave); self.table.setItem(i,10,item)
         self.table.setUpdatesEnabled(True); self.table.blockSignals(False)
         self.visible_label.setText(f"Hiện {len(rows)} {'rổ' if self.picked_baskets_only else 'đơn'} · Chọn {len(self.selected)}")
 

@@ -1,4 +1,4 @@
-const HOST='vn.intracity.wms_bridge';
+const HOST='vn.intracity.wms_bridge_test36';
 let port=null,selectedTab=null,connected=false,lastError='',heartbeat=null;
 let reloadTab=null, reloading=false;
 const active=new Map();

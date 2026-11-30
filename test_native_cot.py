@@ -75,6 +75,18 @@ class NativeTests(unittest.TestCase):
             self.assertEqual(extra,json.loads(export_body(*original[2:],original[1]['channels'])['extra_data']))
             self.assertEqual(json.loads(self.tab.message.toolTip()),body)
 
+    def test_wave_type_is_display_only_and_between_status_and_bsk(self):
+        self.tab.orders=[dict(order_number='OB1',order_status=3,sns={'SN1'},picking={'P1'},bsks={'B1'},area='A1',wave_type='Mix SKU Single QTY',sku_names={'SKU'},ctime_text='',cutoff_text='')]
+        self.tab.render_all()
+        table=self.tab.table; header=table.horizontalHeader()
+        self.assertEqual(table.columnCount(),11)
+        self.assertEqual(header.visualIndex(10),header.visualIndex(3)+1)
+        self.assertEqual(header.visualIndex(4),header.visualIndex(10)+1)
+        self.assertEqual(table.item(0,10).text(),'Mix SKU Single QTY')
+        self.assertEqual(table.item(0,4).text(),'B1')
+        self.assertEqual(table.item(0,9).text(),'P1')
+        self.assertEqual(len(self.tab.visible()),1)
+
     def test_grouped_area_counts_filter_and_missing_are_local(self):
         self.tab.orders=parse_report(fixture([[f'OB{i}','Picked','SPX Express','Hà Nội',f'SN{i}','Single',f'P{i}'] for i in range(7)]),'x.xlsx','intra')['orders']
         for o,area in zip(self.tab.orders,['A1','A2','D1','LC1','CF','A1,A2,LC2','-']):o['area']=area
