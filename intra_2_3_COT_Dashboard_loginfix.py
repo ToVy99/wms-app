@@ -437,7 +437,7 @@ class CheckableComboBox(QComboBox):
     def set_popup_theme(self,light):
         if getattr(self,'_popup_light',None)==light:return
         self._popup_light=light
-        bg,fg,border,hover=('#ffffff','#24324b','#b8c6dc','#e0edff') if light else ('#181825','#cdd6f4','#535974','#363951')
+        bg,fg,border,hover=('#ffffff','#24324b','#b8c6dc','#e0edff') if light else ('#101c31','#cdd6f4','#415878','#233b60')
         self.view().setStyleSheet(f'QListView {{background:{bg}; color:{fg}; border:1px solid {border}; padding:4px;}} QListView::item {{padding:6px;}} QListView::item:hover,QListView::item:selected {{background:{hover}; color:{fg};}}')
 
     def eventFilter(self,obj,event):
