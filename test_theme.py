@@ -23,6 +23,22 @@ class ThemeTests(unittest.TestCase):
         self.window.close()
         for p in reversed(self.patches):p.stop()
     def choose(self,mode):self.window.themeChoice.setCurrentIndex(self.window.themeChoice.findData(mode))
+    def test_sidebar_stats_toggle_and_cot_restores_panel(self):
+        w=self.window; panel=self.tab.sliding
+        self.tab.orders=[dict(order_number='OB1',order_status=3,sns={'SN1'},picking={'P1'},bsks={'BSK1'},area='A1',wave_type='Single',sku_names={'Áo'},ctime_text='',cutoff_text='')]
+        self.tab.render_all();self.tab.select_visible()
+        panel.set_reveal(0)
+        w.sidebarStats.click();self.assertEqual(panel.reveal,panel.upper_height)
+        w.sidebarStats.click();self.assertEqual(panel.reveal,0)
+        w.navButtons[0].click();self.assertEqual(panel.reveal,panel.upper_height)
+        w.sidebarStats.click();self.assertEqual(panel.reveal,0)
+        w.navButtons[1].click();self.assertEqual(w.mainTabs.currentIndex(),1)
+        w.sidebarStats.click();self.assertEqual(w.mainTabs.currentIndex(),0)
+        self.assertEqual(panel.reveal,panel.upper_height)
+        self.assertEqual(self.tab.table.rowCount(),1)
+        self.assertEqual(self.tab.selected,{'OB1'})
+        self.assertEqual(self.calls,[])
+
     def test_switch_preserves_orders_filters_and_checked_buttons(self):
         self.tab.orders=[dict(order_number='OB1',order_status=3,sns={'SN1'},picking={'P1'},bsks={'BSK1'},area='A1',wave_type='Single',sku_names={'Áo'},ctime_text='',cutoff_text='')]
         self.tab.active_status=3;self.tab.render_all();self.tab.search.setText('OB1');self.tab.select_visible()

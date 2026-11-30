@@ -781,6 +781,25 @@ QScrollBar::add-line,QScrollBar::sub-line {width:0px; height:0px;}
         self.update_timer.start()
         self.check_for_updates()
 
+    def _select_sidebar_page(self,index):
+        self.topTabs.setCurrentIndex(index)
+        if index==0:
+            panel=self.cotTab.sliding
+            panel.expanded_reveal=panel.upper_height
+            panel.set_reveal(panel.upper_height)
+            panel.persist()
+
+    def _toggle_sidebar_stats(self):
+        was_cot=self.topTabs.currentIndex()==0
+        self.topTabs.setCurrentIndex(0)
+        panel=self.cotTab.sliding
+        if was_cot and panel.reveal:
+            panel.set_reveal(0)
+        else:
+            panel.expanded_reveal=panel.upper_height
+            panel.set_reveal(panel.upper_height)
+        panel.persist()
+
     def _on_top_tab_changed(self, index):
         # Navigation is local; WMS data only loads on an explicit request.
         self.mainTabs.setCurrentIndex(index)
@@ -1012,7 +1031,7 @@ del /F /Q "{backup_exe}" >nul 2>&1
         self.navButtons=[]
         for index,(label,kind) in enumerate((('COT','bolt'),('Excel / Outbound','excel'))):
             button=QPushButton(nav_icon(kind),label); button.setProperty('sidebarNav',True); button.setCheckable(True); button.setAutoExclusive(True)
-            button.setMinimumHeight(48); button.clicked.connect(lambda _,i=index:self.topTabs.setCurrentIndex(i))
+            button.setMinimumHeight(48); button.clicked.connect(lambda _,i=index:self._select_sidebar_page(i))
             sidebar.addWidget(button); self.navButtons.append(button)
         def sync_sidebar(index):
             for i,button in enumerate(self.navButtons):button.setChecked(i==index)
@@ -1026,7 +1045,7 @@ del /F /Q "{backup_exe}" >nul 2>&1
         sidebar.addWidget(self.sidebarStats); sidebar.addWidget(self.sidebarSettings)
         sidebar.addStretch(1)
         sidebar.addWidget(SidebarArt())
-        caption=QLabel('BẢN THỬ NGHIỆM\nTách riêng với bản 3.5'); caption.setWordWrap(True); caption.setStyleSheet('color:#a6adc8; font-size:11px; background:transparent;'); sidebar.addWidget(caption)
+        caption=QLabel('BẢN THỬ NGHIỆM'); caption.setWordWrap(True); caption.setStyleSheet('color:#a6adc8; font-size:11px; background:transparent;'); sidebar.addWidget(caption)
 
         # ==============================================================
         # TAB 1: COT DASHBOARD
@@ -1038,7 +1057,7 @@ del /F /Q "{backup_exe}" >nul 2>&1
         self.mainTabs.addTab(self.cotTab, "⚡ COT")
         self.headerSearch.textChanged.connect(self.cotTab.search.setText)
         self.cotTab.search.textChanged.connect(self.headerSearch.setText)
-        self.sidebarStats.clicked.connect(lambda: (self.topTabs.setCurrentIndex(0),self.cotTab.sliding.toggle()))
+        self.sidebarStats.clicked.connect(self._toggle_sidebar_stats)
         self.sidebarSettings.clicked.connect(lambda: (self.topTabs.setCurrentIndex(0),self.cotTab.open_settings()))
 
         # ==============================================================
