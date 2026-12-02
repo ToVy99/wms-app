@@ -60,6 +60,35 @@ class Release33Tests(unittest.TestCase):
             self.assertEqual({i.column() for i in tab.table.selectedIndexes()},{9});tab.table.copy_selection();self.assertEqual(self.app.clipboard().text(),'P1\nP2')
             self.assertIn('#ffd45c',tab.table.styleSheet());self.assertEqual(calls,[])
         finally:tab.close();tab.deleteLater()
+    def test_cot_multicolumn_selection_and_copy_in_visual_order(self):
+        tab=ChromeCotTab({},lambda c:True);tab.resize(1550,800);tab.show()
+        try:
+            tab.orders=[dict(order_number=f'OB{i}',order_status=3,sns={f'SN{i}'},picking={f'P{i}'},bsks={f'B{i}'},area='A1',wave_type=f'Wave{i}',sku_names={'SKU'},ctime_text='',cutoff_text='') for i in (1,2)]
+            tab.render_all();self.app.processEvents()
+            table=tab.table;header=table.horizontalHeader()
+            def pos(col):return QPoint(header.sectionViewportPosition(col)+header.sectionSize(col)//2,header.height()//2)
+            def click(col,mods=Qt.NoModifier):QTest.mouseClick(header.viewport(),Qt.LeftButton,mods,pos(col))
+            expected='Wave1\tP1\tB1\nWave2\tP2\tB2'
+            def verify():
+                self.assertEqual({i.column() for i in table.selectedIndexes()},{10,9,4})
+                QTest.keyClick(table,Qt.Key_C,Qt.ControlModifier)
+                self.assertEqual(self.app.clipboard().text(),expected)
+            # Ctrl-click in a different order: clipboard still follows the screen.
+            click(4);click(10,Qt.ControlModifier);click(9,Qt.ControlModifier);verify()
+            # Shift-click range across moved logical columns.
+            click(10);click(4,Qt.ShiftModifier);verify()
+            # Header drag across the same visually adjacent columns.
+            QTest.mousePress(header.viewport(),Qt.LeftButton,pos=pos(10))
+            QTest.mouseMove(header.viewport(),pos(4))
+            QTest.mouseRelease(header.viewport(),Qt.LeftButton,pos=pos(4));verify()
+            # A rectangular selection of ordinary data cells follows the same order.
+            table.clearSelection()
+            for row in range(2):
+                for col in (4,9,10):table.item(row,col).setSelected(True)
+            verify()
+            click(9);table.copy_selection();self.assertEqual(self.app.clipboard().text(),'P1\nP2')
+        finally:tab.close();tab.deleteLater()
+
     def test_overlay_keeps_upper_fixed_and_restores_position(self):
         saved=[];config={};panel=SlidingOrders(config,lambda c:saved.append(dict(c)) or True);panel.resize(1200,650);panel.show();self.app.processEvents()
         original=panel.upper.geometry();oldheight=panel.lower.height();expected=panel.upper_height-100;panel.handle.moved.emit(-100);self.app.processEvents()

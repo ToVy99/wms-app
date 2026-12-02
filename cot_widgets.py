@@ -1,7 +1,7 @@
 """Local table selection and sliding order panel; no WMS transport."""
-from PySide6.QtCore import Qt, Signal, QTimer, QRectF
+from PySide6.QtCore import Qt, Signal, QTimer, QRectF, QItemSelection, QItemSelectionModel
 from PySide6.QtGui import QKeySequence, QPainter, QColor, QPen
-from PySide6.QtWidgets import QWidget, QTableWidget, QAbstractItemView, QApplication, QLabel
+from PySide6.QtWidgets import QWidget, QTableWidget, QAbstractItemView, QApplication, QLabel, QHeaderView
 
 class LoadingSpinner(QWidget):
     """Small local animation; its timer only repaints and never requests data."""
@@ -24,20 +24,77 @@ class LoadingSpinner(QWidget):
         pen=QPen(QColor('#2389ef'),2.5);pen.setCapStyle(Qt.PenCapStyle.RoundCap)
         painter.setPen(pen);painter.drawArc(rect,-self.angle*16,105*16)
 
+class MultiColumnHeader(QHeaderView):
+    """Select whole columns by their on-screen order, including moved sections."""
+    def __init__(self,table):
+        super().__init__(Qt.Orientation.Horizontal,table)
+        self.table=table;self.anchor=None;self.drag_start=None;self.previous=None;self.toggle=False
+        self.setSectionsClickable(True)
+        self.setHighlightSections(True)
+
+    def _section(self,event):
+        return self.logicalIndexAt(int(event.position().x()))
+
+    def _on_grip(self,event):
+        x=int(event.position().x());logical=self.logicalIndexAt(x)
+        if logical<0:return True
+        left=self.sectionViewportPosition(logical);right=left+self.sectionSize(logical)
+        # Preserve the normal column-resize gesture at section boundaries.
+        return abs(x-left)<=3 or abs(x-right)<=3
+
+    def _select_span(self,first,last):
+        table=self.table;model=table.model();sm=table.selectionModel()
+        sm.select(self.previous,QItemSelectionModel.SelectionFlag.ClearAndSelect)
+        if table.rowCount()==0:return
+        a,b=sorted((self.visualIndex(first),self.visualIndex(last)))
+        selection=QItemSelection()
+        for visual in range(a,b+1):
+            logical=self.logicalIndex(visual)
+            if not self.isSectionHidden(logical):
+                selection.select(model.index(0,logical),model.index(table.rowCount()-1,logical))
+        flag=QItemSelectionModel.SelectionFlag.Toggle if self.toggle else QItemSelectionModel.SelectionFlag.Select
+        sm.select(selection,flag)
+
+    def mousePressEvent(self,event):
+        logical=self._section(event)
+        if event.button()!=Qt.MouseButton.LeftButton or logical<0 or self._on_grip(event):
+            super().mousePressEvent(event);return
+        self.table.setFocus()
+        mods=event.modifiers();ctrl=bool(mods & Qt.KeyboardModifier.ControlModifier);shift=bool(mods & Qt.KeyboardModifier.ShiftModifier)
+        self.previous=self.table.selectionModel().selection() if ctrl else QItemSelection()
+        if not shift or self.anchor is None:self.anchor=logical
+        self.drag_start=self.anchor;self.toggle=ctrl and not shift
+        self._select_span(self.drag_start,logical);event.accept()
+
+    def mouseMoveEvent(self,event):
+        if self.drag_start is None:
+            super().mouseMoveEvent(event);return
+        logical=self._section(event)
+        if logical>=0:self._select_span(self.drag_start,logical)
+        event.accept()
+
+    def mouseReleaseEvent(self,event):
+        if self.drag_start is None:
+            super().mouseReleaseEvent(event);return
+        logical=self._section(event)
+        if logical>=0:self._select_span(self.drag_start,logical)
+        self.drag_start=None;self.previous=None;event.accept()
+
+
 class CopyTable(QTableWidget):
     def __init__(self, *args):
         super().__init__(*args)
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
         self.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
-        self.horizontalHeader().setSectionsClickable(True)
-        self.horizontalHeader().sectionClicked.connect(self.selectColumn)
+        self.setHorizontalHeader(MultiColumnHeader(self))
         self.setStyleSheet('QTableWidget {selection-background-color:#ffd45c; selection-color:#242000;} QTableWidget::item:selected {background:#ffd45c; color:#242000;}')
 
     def copy_selection(self):
         cells={(i.row(),i.column()):str(i.data() or '') for i in self.selectedIndexes()}
         if not cells:return
-        rows=sorted({r for r,c in cells});cols=sorted({c for r,c in cells})
+        rows=sorted({r for r,c in cells},key=self.verticalHeader().visualIndex)
+        cols=sorted({c for r,c in cells},key=self.horizontalHeader().visualIndex)
         QApplication.clipboard().setText('\n'.join('\t'.join(cells.get((r,c),'') for c in cols) for r in rows))
 
     def keyPressEvent(self,event):

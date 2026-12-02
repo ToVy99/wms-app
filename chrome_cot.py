@@ -698,8 +698,8 @@ class ChromeCotTab(QWidget):
         self.table=CopyTable(0,11); self.table.setHorizontalHeaderLabels(['Chọn','OBVN','Order SN','Trạng thái','Mã rổ / BSK','Area','SKU Name','Create Time','Cut off Time','Picking ID','Wave Type'])
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers); self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
-        self.table.horizontalHeader().moveSection(9,5)  # Picking ID beside BSK; logical indexes unchanged.
-        self.table.horizontalHeader().moveSection(10,4) # Wave Type after status, before BSK.
+        self.table.horizontalHeader().moveSection(9,4)  # Picking ID before BSK; logical indexes unchanged.
+        self.table.horizontalHeader().moveSection(10,4) # Wave Type before Picking ID.
         self.table.setColumnWidth(10,155); self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setDefaultSectionSize(34)
         self.table.setItemDelegateForColumn(3,OrderBadgeDelegate(self.table)); self.table.setItemDelegateForColumn(10,OrderBadgeDelegate(self.table))
