@@ -165,7 +165,7 @@ def parse_report(data, name, key):
                     if ob not in grouped:
                         status = str(get('Status')).strip()
                         code = next((i for i,s in enumerate(STATUSES) if s.lower()==status.lower()),status)
-                        grouped[ob] = dict(order_number=ob,order_status=code,status_text=status,wave_type=str(get('Wave Type')).strip(),sns=set(),picking=set(),bsks=set(),sku_names=set(),search_values=set(),area='-',ctime_text=str(get('Create Time')),cutoff_text=str(get('Cut off Time')))
+                        grouped[ob] = dict(order_number=ob,order_status=code,status_text=status,wave_type=str(get('Wave Type')).strip(),sns=set(),picking=set(),bsks=set(),sku_names=set(),search_values=set(),area='-',ctime_text=str(get('Create Time')),cutoff_text=str(get('Cut off Time')),mtime_text=str(get('Modify Time')))
                     o = grouped[ob]
                     # Keep all report columns searchable, including fields not shown in the table.
                     o['search_values'].update(str(v).strip() for v in row if v is not None and str(v).strip())

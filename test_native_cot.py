@@ -79,7 +79,10 @@ class NativeTests(unittest.TestCase):
         self.tab.orders=[dict(order_number='OB1',order_status=3,sns={'SN1'},picking={'P1'},bsks={'B1'},area='A1',wave_type='Mix SKU Single QTY',sku_names={'SKU'},ctime_text='',cutoff_text='')]
         self.tab.render_all()
         table=self.tab.table; header=table.horizontalHeader()
-        self.assertEqual(table.columnCount(),11)
+        self.assertEqual(table.columnCount(),12)
+        self.assertEqual(header.visualIndex(11),11)
+        self.assertEqual(table.horizontalHeaderItem(11).text(),'Modify Time')
+        self.assertEqual(table.item(0,11).text(),'')
         self.assertEqual(header.visualIndex(10),header.visualIndex(3)+1)
         self.assertEqual(header.visualIndex(9),header.visualIndex(10)+1)
         self.assertEqual(header.visualIndex(4),header.visualIndex(9)+1)
@@ -87,6 +90,37 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(table.item(0,4).text(),'B1')
         self.assertEqual(table.item(0,9).text(),'P1')
         self.assertEqual(len(self.tab.visible()),1)
+
+    def test_modify_time_from_report_last_column_copy_and_grouping(self):
+        from unittest.mock import patch
+        from contextlib import nullcontext
+        wb=Workbook();ws=wb.active
+        ws.append(['WMS Order No','Status','New 3PL','Buyer State','Wave Type','Picking ID','Basket ID','Create Time','Cut off Time','Modify Time'])
+        t1=datetime(2026,12,6,12,34,56);t2='2026-12-06 13:45:01'
+        for ob,modified,status in [('OB1',t1,'Picked'),('OB2',t2,'Picked'),('OB3',None,'Outbound'),('CANCEL',t2,'Cancel')]:
+            ws.append([ob,status,'SPX Express','Hà Nội','Single','P1','BSK1','2026-12-06 08:00:00','2026-12-06 20:01:00',modified])
+        out=io.BytesIO();wb.save(out)
+        calls=[];self.tab.request=lambda m,c:calls.append(m)
+        for fallback in (False,True):
+            with patch('pandas.ExcelFile',side_effect=RuntimeError()) if fallback else nullcontext():
+                parsed=parse_report(out.getvalue(),'modify.xlsx','intra')
+            self.assertEqual([o['mtime_text'] for o in parsed['orders']],[str(t1),t2,''])
+            self.assertEqual(progress(parsed['orders']),(1,3,100/3))
+            self.tab.orders=parsed['orders'];self.tab.active_status=None;self.tab.picked_baskets_only=False;self.tab.render_all()
+            table=self.tab.table
+            self.assertEqual(table.horizontalHeader().visualIndex(11),table.columnCount()-1)
+            self.assertEqual([table.item(i,11).text() for i in range(3)],[str(t1),t2,''])
+            table.clearSelection()
+            for row in range(2):
+                for col in (11,4,10,9):table.item(row,col).setSelected(True)
+            table.copy_selection()
+            self.assertEqual(self.app.clipboard().text(),f'Single\tP1\tBSK1\t{t1}\nSingle\tP1\tBSK1\t{t2}')
+            self.tab.toggle_picked_baskets(True)
+            self.assertEqual(table.rowCount(),1)
+            self.assertEqual(table.item(0,11).text(),f'{t1}, {t2}')
+        old=parse_report(fixture([['OLD','Picked','SPX Express','Hà Nội']]),'old.xlsx','intra')
+        self.assertEqual(old['orders'][0]['mtime_text'],'')
+        self.assertEqual(calls,[])
 
     def test_grouped_area_counts_filter_and_missing_are_local(self):
         self.tab.orders=parse_report(fixture([[f'OB{i}','Picked','SPX Express','Hà Nội',f'SN{i}','Single',f'P{i}'] for i in range(7)]),'x.xlsx','intra')['orders']

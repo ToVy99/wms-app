@@ -695,12 +695,12 @@ class ChromeCotTab(QWidget):
             self.actions_menu.addAction(label,fn)
         self.actions_button.setMenu(self.actions_menu); filters.addWidget(self.actions_button)
         self.visible_label=QLabel(); filters.addWidget(self.visible_label)
-        self.table=CopyTable(0,11); self.table.setHorizontalHeaderLabels(['Chọn','OBVN','Order SN','Trạng thái','Mã rổ / BSK','Area','SKU Name','Create Time','Cut off Time','Picking ID','Wave Type'])
+        self.table=CopyTable(0,12); self.table.setHorizontalHeaderLabels(['Chọn','OBVN','Order SN','Trạng thái','Mã rổ / BSK','Area','SKU Name','Create Time','Cut off Time','Picking ID','Wave Type','Modify Time'])
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers); self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
         self.table.horizontalHeader().moveSection(9,4)  # Picking ID before BSK; logical indexes unchanged.
         self.table.horizontalHeader().moveSection(10,4) # Wave Type before Picking ID.
-        self.table.setColumnWidth(10,155); self.table.setAlternatingRowColors(True)
+        self.table.setColumnWidth(10,155); self.table.setColumnWidth(11,165); self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setDefaultSectionSize(34)
         self.table.setItemDelegateForColumn(3,OrderBadgeDelegate(self.table)); self.table.setItemDelegateForColumn(10,OrderBadgeDelegate(self.table))
         self.table.horizontalHeader().setMinimumHeight(37)
@@ -1046,6 +1046,9 @@ class ChromeCotTab(QWidget):
             # Display existing report values only; grouped baskets may contain multiple wave types.
             wave=', '.join(dict.fromkeys(str(source.get('wave_type') or '-') for source in o.get('_source_orders',[o])))
             item=QTableWidgetItem(wave); item.setToolTip(wave); self.table.setItem(i,10,item)
+            # Display only the timestamps supplied by the report. For grouped baskets, keep distinct nonempty values.
+            modified=', '.join(dict.fromkeys(str(source.get('mtime_text') or '') for source in o.get('_source_orders',[o]) if source.get('mtime_text')))
+            item=QTableWidgetItem(modified); item.setToolTip(modified); self.table.setItem(i,11,item)
         self.table.setUpdatesEnabled(True); self.table.blockSignals(False)
         self.visible_label.setText(f"Hiện {len(rows)} {'rổ' if self.picked_baskets_only else 'đơn'} · Chọn {len(self.selected)}")
 
